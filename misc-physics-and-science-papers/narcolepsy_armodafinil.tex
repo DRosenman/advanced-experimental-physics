@@ -1,0 +1,522 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage[version=4]{mhchem}
+\usepackage{chemfig}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+\title{One Sulfur Atom, Two Drugs:\\
+The Chemistry of Modafinil and Armodafinil}
+\author{Dave Rosenman\\
+\small\texttt{dave.rosenman.data@gmail.com}}
+\date{November 4, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Modafinil and armodafinil are wakefulness-promoting drugs prescribed for the
+excessive daytime sleepiness of narcolepsy. They have the same molecular
+formula, the same molar mass, and the same atom-to-atom connectivity. The
+difference between them is purely geometric: modafinil is an equal mixture of
+two mirror-image molecules, while armodafinil is one of them, the
+$(R)$-enantiomer, on its own. The mirror-image relationship arises from an
+unusual source, a stereogenic \emph{sulfur} atom, since the molecule contains
+no stereogenic carbon at all. This article explains why a sulfoxide sulfur can
+be a stereocenter, why its two forms do not interconvert at body temperature,
+and how a difference invisible to any achiral measurement produces a
+threefold difference in how long the two enantiomers persist in the body. It
+is written for readers who have had a first course in general and organic
+chemistry.
+\end{abstract}
+
+\begin{center}
+\fbox{\begin{minipage}{0.9\textwidth}
+\small\textbf{Scope.} This article is about chemistry. It is not medical
+advice, and it does not describe how to prepare these compounds. Modafinil
+and armodafinil are prescription medicines and scheduled controlled
+substances.
+\end{minipage}}
+\end{center}
+
+\section{Introduction}
+
+Narcolepsy is a chronic neurological disorder whose central symptom is
+overwhelming daytime sleepiness. In its best-understood form, type~1
+narcolepsy, the brain has lost most of the hypothalamic neurons that produce
+the neuropeptide orexin (also called hypocretin), which normally stabilizes
+the waking state. There is no cure, so treatment is symptomatic, and for many
+patients it includes a wakefulness-promoting drug.
+
+Modafinil was developed in France by Laboratoires Lafon in the 1970s and
+approved in the United States in 1998 as Provigil. Armodafinil followed in
+2007 as Nuvigil. Both are approved for excessive sleepiness associated with
+narcolepsy, obstructive sleep apnea, and shift-work
+disorder~\cite{provigil,nuvigil}.
+
+The relationship between the two is the subject of this article. Modafinil is
+a \emph{racemate}: a 50:50 mixture of two enantiomers, molecules that are
+non-superimposable mirror images of one another. Armodafinil is the single
+$(R)$-enantiomer, and the name says so --- ``ar-modafinil'' is
+$R$-modafinil. Replacing a marketed racemate with one of its enantiomers is
+common enough in the pharmaceutical industry to have a name: a \emph{chiral
+switch}.
+
+What makes this particular pair worth a close look is where the chirality
+comes from. The usual stereocenter of an introductory organic course is a
+carbon bearing four different groups. Modafinil has no such carbon. Its
+stereocenter is a sulfur atom, and the reason that works tells us something
+general about geometry, lone pairs, and energy barriers.
+
+\section{Structure and composition}
+
+The systematic name of modafinil is
+2-[(diphenylmethyl)sulfinyl]acetamide. Its structure is shown in
+Figure~\ref{fig:structure}. Reading from left to right, the molecule has
+three parts:
+
+\begin{itemize}
+  \item a \textbf{diphenylmethyl} (benzhydryl) group, \ce{Ph2CH-}, which is
+        bulky and nonpolar;
+  \item a \textbf{sulfinyl} group, \ce{-S(=O)-}, which makes the molecule a
+        \emph{sulfoxide} and which carries the stereochemistry;
+  \item an \textbf{acetamide} group, \ce{-CH2C(=O)NH2}, which is polar and
+        can both donate and accept hydrogen bonds.
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \chemfig{Ph_2CH-S(=[:90]O)-CH_2-C(=[:90]O)-NH_2}
+  \caption{Modafinil and armodafinil share this structure
+  (Ph = phenyl, \ce{C6H5}). The sulfur atom is the stereocenter. The two
+  drugs differ only in the three-dimensional arrangement of groups around
+  that sulfur.}
+  \label{fig:structure}
+\end{figure}
+
+The molecular formula is \ce{C15H15NO2S}. Because enantiomers contain exactly
+the same atoms, modafinil and armodafinil share every property that depends
+only on composition. The molar mass is
+\begin{align*}
+M &= 15(12.01) + 15(1.008) + 14.01 + 2(16.00) + 32.07\\
+  &= 273.35~\text{g/mol},
+\end{align*}
+and dividing each element's contribution by that total gives the percent
+composition in Table~\ref{tab:composition}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Composition of \ce{C15H15NO2S}, identical for both drugs.}
+  \label{tab:composition}
+  \begin{tabular}{lrrr}
+    \toprule
+    Element & Atoms & Mass contribution (g/mol) & Percent by mass\\
+    \midrule
+    C & 15 & 180.15 & 65.905\\
+    H & 15 & 15.12  & 5.531\\
+    N & 1  & 14.01  & 5.125\\
+    O & 2  & 32.00  & 11.707\\
+    S & 1  & 32.07  & 11.732\\
+    \midrule
+    Total & 34 & 273.35 & 100.000\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A standard 200~mg modafinil tablet therefore contains
+\[
+n = \frac{0.200~\text{g}}{273.35~\text{g/mol}}
+  = 7.32\times10^{-4}~\text{mol},
+\]
+roughly $4.4\times10^{20}$ molecules, half of them $(R)$ and half $(S)$. A
+150~mg armodafinil tablet contains $5.49\times10^{-4}$~mol, all of it $(R)$.
+The smaller armodafinil dose is not a coincidence; Section~\ref{sec:pk}
+explains why a smaller number of milligrams can do the same work.
+
+Both substances are white crystalline solids, practically insoluble in water
+--- which is what that large benzhydryl group would lead one to expect.
+
+\subsection*{Checking the arithmetic}
+
+The numbers above were computed with \texttt{chemhelper}, an open-source
+Python package for general chemistry calculations:
+
+\begin{verbatim}
+>>> from chemhelper import compounds
+>>> compounds.mass('C15H15NO2S')
+273.35
+>>> compounds.percent_composition('C15H15NO2S')
+C          65.905
+H           5.531
+N           5.125
+O          11.707
+S          11.732
+Total:    100.000
+Name: C15H15NO2S, dtype: float64
+\end{verbatim}
+
+\section{Chirality at sulfur}
+
+\subsection{Why a sulfoxide can be chiral}
+
+Most stereocenters encountered in a first organic chemistry course are carbon
+atoms bearing four different groups. Modafinil has none. The benzhydryl
+carbon carries two identical phenyl groups; the methylene carbon carries two
+identical hydrogens. Neither qualifies.
+
+The stereocenter is the sulfur. In a sulfoxide, sulfur is bonded to three
+groups --- here an oxygen, the benzhydryl carbon, and the methylene carbon
+--- and it also carries a lone pair of electrons. Counting that lone pair,
+there are four electron domains around sulfur, so by VSEPR the geometry is
+approximately tetrahedral and the three bonded atoms form a trigonal pyramid
+with sulfur at the apex.
+
+This is the key: the lone pair occupies space and acts as the fourth,
+distinct ``substituent.'' When the three bonded groups differ from one
+another, as they do here, the sulfur is stereogenic in exactly the way a
+carbon with four different groups is. The molecule and its mirror image
+cannot be superimposed.
+
+\subsection{Why the two forms do not interconvert}
+
+A pyramidal atom bearing a lone pair can, in principle, turn itself inside
+out like an umbrella in the wind, passing through a planar transition state.
+This process, \emph{pyramidal inversion}, converts one enantiomer into the
+other, and when it is fast the two forms cannot be separated or kept apart.
+
+In amines the barrier to inversion is low, roughly 25~kJ/mol, so inversion
+occurs billions of times per second at room temperature. That is why a simple
+amine with three different groups cannot be resolved into enantiomers --- any
+separation would scramble itself immediately.
+
+Sulfoxides are different. The barrier at a sulfoxide sulfur is far higher,
+typically on the order of 150--180~kJ/mol, because sulfur's bonding orbitals
+have more p-character and the planar transition state is correspondingly more
+strained. The consequence of that difference can be made quantitative. If
+inversion is a first-order process with rate constant $k$, the Eyring
+equation gives
+\[
+k = \frac{k_B T}{h}\,\exp\!\left(\frac{-\Delta G^{\ddagger}}{RT}\right),
+\]
+and the exponential term does all the work. At $T = 310$~K (body
+temperature), raising $\Delta G^{\ddagger}$ from 25 to 160~kJ/mol multiplies
+the exponent by a factor that drives $k$ down by some twenty orders of
+magnitude. In practical terms: an amine inverts constantly, while a sulfoxide
+holds its configuration indefinitely.
+
+So the two enantiomers of modafinil are stable, separable compounds. They do
+not interconvert in the bottle, and --- the point that matters
+pharmacologically --- they do not interconvert in the
+body~\cite{nuvigil}. Armodafinil stays armodafinil.
+
+\subsection{Assigning \texorpdfstring{$R$}{R} and \texorpdfstring{$S$}{S}}
+
+The Cahn--Ingold--Prelog rules apply to sulfur as they do to carbon, with the
+lone pair assigned the lowest priority. Around the sulfur of modafinil:
+
+\begin{enumerate}
+  \item \textbf{Oxygen} has the highest atomic number of the attached atoms
+        and ranks first.
+  \item The \textbf{benzhydryl carbon} is attached to (C, C, H) and ranks
+        second.
+  \item The \textbf{methylene carbon} is attached to (C, H, H) and ranks
+        third.
+  \item The \textbf{lone pair} ranks last.
+\end{enumerate}
+
+Orienting the molecule with the lone pair pointing away from the viewer, the
+path from priority 1 to 2 to 3 traces clockwise in armodafinil, which makes
+it the $(R)$-enantiomer. Armodafinil also rotates plane-polarized light to
+the left, so its full designation is $(R)$-$(-)$-modafinil --- a useful
+reminder that the CIP descriptor and the direction of optical rotation are
+independent facts, and that neither can be predicted from the other. The
+absolute configuration was established experimentally by Prisinzano and
+co-workers~\cite{prisinzano2004}.
+
+\subsection{What enantiomers share, and where they differ}
+
+In an achiral environment, two enantiomers are indistinguishable. They have
+identical bond lengths and angles, identical dipole moments, identical
+melting points, identical solubilities in ordinary solvents, and identical
+infrared, mass, and NMR spectra. No amount of ordinary analytical chemistry
+will tell them apart.
+
+They differ in exactly two ways:
+\begin{enumerate}
+  \item They rotate plane-polarized light by equal amounts in opposite
+        directions.
+  \item They interact differently with \emph{other chiral things}.
+\end{enumerate}
+
+The second point is the one that matters for a drug. Proteins are built from
+L-amino acids and fold into chiral structures, so a binding site on an enzyme
+or a transporter fits one enantiomer differently from the other --- the way a
+right hand fits a right glove differently from a left one. A molecule that
+looks identical to a spectrometer can look entirely different to an enzyme.
+
+For modafinil, the most consequential expression of this is not how tightly
+each enantiomer binds its target, but how quickly the liver disposes of it.
+
+\section{How the drugs work}
+
+The mechanism by which modafinil promotes wakefulness is still not completely
+settled~\cite{minzenberg2008}. The best-supported primary action is
+inhibition of the dopamine transporter (DAT), the membrane protein that
+clears dopamine from the synapse; blocking it raises extracellular dopamine.
+Three lines of evidence converge here: mice lacking the dopamine transporter
+show no wake-promoting response to modafinil~\cite{wisor2001}; positron
+emission tomography shows that therapeutic doses occupy the transporter and
+raise dopamine in the human brain~\cite{volkow2009}; and both enantiomers
+bind the transporter \emph{in vitro}~\cite{loland2012}.
+
+Modafinil is a comparatively weak DAT inhibitor, with affinity in the
+micromolar range, and it appears to bind the transporter in a different
+conformation than classical stimulants such as cocaine~\cite{loland2012} ---
+a difference thought to contribute to its lower abuse liability. Downstream
+of dopamine, modafinil also increases activity in orexin, histamine, and
+noradrenaline pathways and shifts the balance of glutamate and GABA
+signaling~\cite{minzenberg2008}.
+
+Both enantiomers are pharmacologically active, and the $(R)$-enantiomer binds
+the dopamine transporter roughly three times more tightly than the
+$(S)$-enantiomer~\cite{loland2012}. But the larger practical difference
+between them is a matter of time.
+
+\section{Pharmacokinetics: where the difference shows up}
+\label{sec:pk}
+
+\subsection{Two enantiomers, two half-lives}
+
+After an oral dose, both drugs are absorbed readily and reach peak plasma
+concentration within a few hours. They are eliminated mainly by metabolism in
+the liver --- and the enzymes that do this work are themselves chiral
+proteins, so they process the two mirror images at different rates. The
+$(S)$-enantiomer is cleared about three times faster than the
+$(R)$-enantiomer~\cite{robertson2003,wong1999}. Approximate elimination
+half-lives are
+\[
+t_{1/2}(R) \approx 15~\text{h},
+\qquad
+t_{1/2}(S) \approx 4~\text{h}.
+\]
+
+A dose of racemic modafinil therefore behaves like two different drugs taken
+at the same moment: half the dose is long-lived, half is short-lived.
+
+\subsection{A first-order model}
+
+Elimination follows first-order kinetics to a good approximation, so the
+plasma concentration of each enantiomer decays as
+\[
+C(t) = C_0 e^{-kt},
+\qquad
+k = \frac{\ln 2}{t_{1/2}},
+\]
+which gives $k_R = 0.046~\text{h}^{-1}$ and $k_S = 0.173~\text{h}^{-1}$.
+Starting from an equal mix, the ratio of the two enantiomers at time $t$ is
+\[
+\frac{C_R(t)}{C_S(t)} = e^{(k_S - k_R)t},
+\]
+which grows exponentially. Twelve hours after a dose the blood holds about
+4.6 times as much $(R)$ as $(S)$; at twenty-four hours, about 21 times as
+much. Figure~\ref{fig:decay} shows the two curves.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.8\textwidth, height=6.5cm,
+      xlabel={Hours after dose},
+      ylabel={Fraction of dose remaining},
+      domain=0:24, samples=100,
+      xmin=0, xmax=24, ymin=0, ymax=1.02,
+      xtick={0,4,8,12,16,20,24},
+      legend pos=north east,
+      grid=major, grid style={gray!25},
+      every axis plot/.append style={very thick},
+    ]
+      \addplot[blue]  {exp(-0.0462*x)};
+      \addlegendentry{$(R)$, $t_{1/2}=15$~h}
+      \addplot[red,dashed] {exp(-0.1733*x)};
+      \addlegendentry{$(S)$, $t_{1/2}=4$~h}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{First-order elimination of the two enantiomers. Taking racemic
+  modafinil starts both curves at the same height; by evening, most of what
+  remains in the blood is the $(R)$-enantiomer. Armodafinil follows the blue
+  curve alone.}
+  \label{fig:decay}
+\end{figure}
+
+\subsection{Accumulation with daily dosing}
+
+A second consequence appears with repeated dosing. For a drug taken every
+$\tau$ hours, the ratio of steady-state to first-dose concentration is
+\[
+R_{\text{ac}} = \frac{1}{1 - e^{-k\tau}}.
+\]
+With once-daily dosing ($\tau = 24$~h), the $(R)$-enantiomer accumulates to
+about 1.5 times its first-day level, while the $(S)$-enantiomer, nearly gone
+each day before the next dose, accumulates essentially not at all
+($R_{\text{ac}} = 1.02$). Over repeated days, total exposure to $(R)$ ends up
+roughly three times that to $(S)$~\cite{provigil} --- which is just the
+clearance ratio, since steady-state exposure scales as dose divided by
+clearance.
+
+So even when a patient takes the racemate, most of the drug-hours they
+experience are $(R)$ drug-hours. The $(S)$-enantiomer contributes mainly to
+the first few hours after the dose.
+
+\subsection{Why this motivated a separate drug}
+
+One might expect armodafinil's terminal half-life to be longer than
+modafinil's. It is not: both are around 15 hours, because the terminal phase
+of the racemate is dominated by the slowly cleared $(R)$-enantiomer
+anyway~\cite{darwish2009}.
+
+The difference is in the \emph{shape} of the concentration-time curve. A dose
+of racemate front-loads the short-lived $(S)$-enantiomer, producing a higher
+early peak that fades. Giving $(R)$ alone, at a correspondingly smaller
+milligram dose, yields a flatter profile with proportionally higher
+concentrations later in the day~\cite{darwish2009}. For a condition whose
+burden is sleepiness in the afternoon and evening, the late part of the curve
+is the part that matters.
+
+This is the chemical argument for armodafinil: not a new mechanism, not a new
+target, but a sharper distribution of the same molecule's presence across the
+waking day. Whether that difference is clinically meaningful for a given
+patient is a separate question, and one that belongs to medicine rather than
+chemistry.
+
+\section{A note on making a single enantiomer}
+
+Producing one enantiomer rather than both is a genuine chemical problem, and
+it is worth understanding why in principle, even without the preparative
+details.
+
+The sulfoxide oxygen is installed by oxidizing a sulfide. The sulfide
+starting material is achiral, and a common laboratory oxidant is achiral too.
+An achiral reagent approaching an achiral substrate has no basis for
+preferring one face of the sulfur over the other, so it attacks both with
+equal probability and the product is \emph{necessarily} racemic. No
+adjustment of temperature, solvent, or concentration changes this; it is a
+symmetry argument, not a practical limitation.
+
+Obtaining a single enantiomer therefore requires introducing chirality from
+somewhere. There are two broad strategies:
+
+\begin{description}
+  \item[Resolution.] Separate the enantiomers after the fact. Because
+        enantiomers behave identically toward achiral things, they must first
+        be converted into \emph{diastereomers} --- for instance by pairing an
+        acid precursor with a single enantiomer of a chiral base --- since
+        diastereomers differ in ordinary physical properties such as
+        solubility and can be separated by crystallization. Chromatography on
+        a chiral stationary phase accomplishes the same end directly. The
+        drawback is inherent: at most half the material is the desired form.
+  \item[Asymmetric synthesis.] Make only the wanted enantiomer in the first
+        place, by carrying out the oxidation in the presence of a chiral
+        catalyst that holds the substrate so that one face of the sulfur is
+        more accessible than the other. Catalytic asymmetric sulfoxidation of
+        this general type traces back to work by
+        Kagan~\cite{kagan1984}, adapting ideas from the Sharpless epoxidation.
+\end{description}
+
+Both approaches are used industrially for sulfoxide drugs. Readers wanting
+specifics should consult the primary literature and the patent record.
+
+\section{Conclusion}
+
+Modafinil and armodafinil are a clean demonstration of how much
+three-dimensional structure can matter. The two substances are identical in
+formula, in molar mass, in percent composition, in connectivity, and in every
+spectrum an achiral instrument can record. They differ only in the
+arrangement of three groups and a lone pair around a single sulfur atom.
+
+That difference is invisible to a spectrometer but not to a liver enzyme,
+which clears one mirror image three times faster than the other. The result
+is two drugs with the same mechanism and measurably different profiles across
+a day --- and a smaller milligram dose on the armodafinil label.
+
+The underlying chemistry is all first-course material: VSEPR geometry, lone
+pairs as substituents, CIP priorities, activation barriers, and first-order
+kinetics. What makes the example worth studying is the chain of reasoning
+connecting them, from the shape of one atom's electron domains to the hour at
+which a patient with narcolepsy starts to feel sleepy.
+
+\begin{thebibliography}{99}
+
+\bibitem{provigil}
+U.S. Food and Drug Administration,
+\emph{Provigil (modafinil) Tablets: Prescribing Information},
+Cephalon, Inc.
+
+\bibitem{nuvigil}
+U.S. Food and Drug Administration,
+\emph{Nuvigil (armodafinil) Tablets: Prescribing Information},
+Cephalon, Inc.
+
+\bibitem{prisinzano2004}
+T. Prisinzano, J. Podlogar, and M. L. Trudell,
+``Synthesis and determination of the absolute configuration of the
+enantiomers of modafinil,''
+\emph{Tetrahedron: Asymmetry}, 2004.
+
+\bibitem{minzenberg2008}
+M. J. Minzenberg and C. S. Carter,
+``Modafinil: a review of neurochemical actions and effects on cognition,''
+\emph{Neuropsychopharmacology}, vol.~33, pp.~1477--1502, 2008.
+
+\bibitem{wisor2001}
+J. P. Wisor \emph{et al.},
+``Dopaminergic role in stimulant-induced wakefulness,''
+\emph{Journal of Neuroscience}, vol.~21, pp.~1787--1794, 2001.
+
+\bibitem{volkow2009}
+N. D. Volkow \emph{et al.},
+``Effects of modafinil on dopamine and dopamine transporters in the male
+human brain,''
+\emph{JAMA}, vol.~301, pp.~1148--1154, 2009.
+
+\bibitem{loland2012}
+C. J. Loland \emph{et al.},
+``R-modafinil (armodafinil): a unique dopamine uptake inhibitor and potential
+medication for psychostimulant abuse,''
+\emph{Biological Psychiatry}, vol.~72, pp.~405--413, 2012.
+
+\bibitem{robertson2003}
+P. Robertson Jr. and E. T. Hellriegel,
+``Clinical pharmacokinetic profile of modafinil,''
+\emph{Clinical Pharmacokinetics}, vol.~42, pp.~123--137, 2003.
+
+\bibitem{wong1999}
+Y. N. Wong \emph{et al.},
+``A double-blind, placebo-controlled, ascending-dose evaluation of the
+pharmacokinetics and tolerability of modafinil tablets in healthy male
+volunteers,''
+\emph{Journal of Clinical Pharmacology}, vol.~39, pp.~30--40, 1999.
+
+\bibitem{darwish2009}
+M. Darwish, M. Kirby, E. T. Hellriegel, and P. Robertson Jr.,
+``Armodafinil and modafinil have substantially different pharmacokinetic
+profiles despite having the same terminal half-lives,''
+\emph{Clinical Drug Investigation}, vol.~29, pp.~613--623, 2009.
+
+\bibitem{kagan1984}
+P. Pitchen, E. Dun\~{a}ch, M. N. Deshmukh, and H. B. Kagan,
+``An efficient asymmetric oxidation of sulfides to sulfoxides,''
+\emph{Journal of the American Chemical Society}, vol.~106, pp.~8188--8193,
+1984.
+
+\end{thebibliography}
+
+\end{document}
