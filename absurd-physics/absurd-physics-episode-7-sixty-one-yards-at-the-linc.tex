@@ -1,0 +1,769 @@
+\documentclass[11pt, letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, patterns, decorations.pathmorphing, calc, decorations.markings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{fancyhdr}
+\usepackage[nobottomtitles*]{titlesec}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{hyperref}
+\usepackage{xurl}
+\hypersetup{colorlinks=true, linkcolor=accentblue, urlcolor=accentblue, citecolor=accentblue}
+
+% Colors
+\definecolor{accentblue}{RGB}{40, 80, 140}
+\definecolor{arrowred}{RGB}{180, 50, 50}
+\definecolor{arrowgreen}{RGB}{50, 140, 50}
+\definecolor{seriestitle}{RGB}{80, 80, 80}
+
+% Football-specific colors
+\definecolor{midnight}{RGB}{0, 76, 84}
+\definecolor{airgray}{RGB}{150, 155, 165}
+\definecolor{postgold}{RGB}{200, 160, 30}
+\definecolor{rampA}{RGB}{20, 50, 110}
+\definecolor{rampB}{RGB}{50, 100, 170}
+\definecolor{rampC}{RGB}{100, 145, 200}
+\definecolor{rampD}{RGB}{160, 190, 225}
+
+% Headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{seriestitle}{\textsc{Absurd Physics}}}
+\fancyhead[R]{\small\textcolor{seriestitle}{Episode 7}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Section formatting
+\titleformat{\section}{\Large\bfseries}{}{0em}{}[\vspace{2pt}\hrule\vspace{6pt}]
+\titleformat{\subsection}{\large\bfseries}{}{0em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\itshape}{}{0em}{}
+\renewcommand{\bottomtitlespace}{0.14\textheight}
+
+% Custom commands
+\newcommand{\seriesname}{\textsc{Absurd Physics}}
+\newcommand{\vb}[1]{\mathbf{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\mph}{\ \text{mph}}
+
+% Plot defaults
+\pgfplotsset{
+  apstyle/.style={
+    width=\linewidth, height=6.2cm,
+    axis lines=left,
+    tick label style={font=\small},
+    label style={font=\small},
+    every axis plot/.append style={line join=round},
+    grid=major, grid style={line width=0.2pt, draw=gray!22},
+    axis line style={draw=gray!70},
+    tick style={draw=gray!70},
+  }
+}
+
+\begin{document}
+
+% ================================================================
+% TITLE PAGE
+% ================================================================
+
+\begin{center}
+\vspace*{1.5cm}
+
+{\fontsize{36}{42}\selectfont\bfseries\textcolor{accentblue}{ABSURD PHYSICS}}
+
+\vspace{8pt}
+{\large\textcolor{seriestitle}{\textit{A series about the surprising, counterintuitive, and downright strange corners of physics---explained twice: once with pure intuition and no math, and once with the full derivations, for readers who want to go deeper.}}}
+
+\vspace{1.5cm}
+\rule{0.6\textwidth}{0.5pt}
+\vspace{1.5cm}
+
+{\fontsize{24}{30}\selectfont Episode 7}
+
+\vspace{10pt}
+
+{\fontsize{28}{34}\selectfont\bfseries Sixty-One Yards at the Linc}
+
+\vspace{8pt}
+{\large\textit{The physics of the field goal, the swirling wind of Lincoln Financial Field,\\ and the case for Jake Elliott as one of the great kickers---plus exactly how far\\ his leg could send a football if the wind and the launch angle were perfect.}}
+
+\vspace{1.5cm}
+
+{\large Dave Rosenman}\\[4pt]
+{\normalsize \texttt{dave.rosenman.data@gmail.com}}
+
+\vspace{1.5cm}
+\rule{0.6\textwidth}{0.5pt}
+\end{center}
+
+\vspace{1cm}
+
+\subsection*{About This Series}
+
+Welcome back to \seriesname. This time our subject is a single swing of a leg: the field goal---and in particular the field goals kicked into the swirling air of Lincoln Financial Field by Jake Elliott, the Eagles' kicker since 2017. On its face, a field goal is the simplest play in football: one player, one ball, and a rule that nobody may touch him. Underneath, it is a whip, a collision, and a three-and-a-half-second argument with the atmosphere, and nearly every intuition you have about it is a little bit wrong. The ball leaves the foot faster than the foot was moving. The best launch angle is not 45 degrees, and it barely matters anyway. The air, far more than gravity, decides how far the ball goes. And a breeze you would barely notice on your face can carry a perfect kick clean outside the uprights.
+
+As always, the article is split into two parts. \textbf{Part~1} builds intuition. No equations, no formalism---just careful reasoning about a single idea. If the argument is good enough, you should \textit{believe} the answer before seeing a single fancy symbol.
+
+\textbf{Part~2} makes it rigorous: a Lagrangian for the kicking leg, the collision between foot and ball, Euler's exact solution for a projectile with quadratic air drag, the ballistician's ``lag rule'' for crosswinds, and a numerical model calibrated to Elliott's own range that answers the question in the subtitle. If you're not a math person, Part~1 is designed to stand on its own and you can skip Part~2. If you \textit{are}, Part~2 is where the real satisfaction lives.
+
+Let's begin.
+
+
+% ================================================================
+% THE SETUP
+% ================================================================
+
+\section*{The Setup}
+
+September 24, 2017. Lincoln Financial Field, South Philadelphia. The Eagles and the Giants are tied at 24, one second remains, and the Eagles are 61 yards from a win. Their kicker is a 22-year-old rookie named Jake Elliott, who twelve days earlier had been sitting on the Cincinnati Bengals' practice squad. Earlier that afternoon he had missed a 52-yarder wide left. The coaches had gone into the game believing his range topped out at about 52 yards; Elliott talked them into letting him try anyway [1]. Snap, hold, one swing---and as time expired the ball cleared the crossbar. Eagles 27, Giants 24. It was the longest field goal in franchise history, breaking Tony Franklin's 59-yarder from 1979; the longest anyone had made in the NFL since 2013; and, by the team's count, the longest ever by an NFL rookie [2, 3]. That February, the Eagles won their first Super Bowl.
+
+Here are five claims about that kick, and about field goals in general. All of them are true.
+
+\begin{enumerate}[nosep]
+  \item Everything Elliott controlled happened in about one hundredth of a second: the time his foot spent touching the ball.
+  \item Without air, the same swing would have sent the ball roughly 110 yards---not just through the uprights, but deep into the seats behind them.
+  \item The best launch angle for distance is not 45 degrees but about 42, and missing it by five degrees in either direction costs only about a yard.
+  \item A steady 10-mph crosswind would carry a perfectly struck, perfectly aimed 61-yarder about 15 feet sideways---well past the 9\textonequarter{} feet that separate the middle of the goalposts from either upright.
+  \item On a hot, humid day, with a steady 20-mph wind at his back and a perfect launch angle, Elliott's leg would be good from about 80 yards---a dozen yards past the current NFL record. To make the longest field goal the rules allow, 116 yards from deep in his own end zone, he would need a hurricane-force wind behind him.
+\end{enumerate}
+
+None of this requires new physics. Newton's laws and a little fluid dynamics are enough. The absurd part is how completely a field goal is governed by the one thing on the field nobody can see: the air. And along the way, we'll make the case that the man who kicked that ball belongs in the conversation about the greatest kickers who ever lived.
+
+% ================================================================
+% PART 1
+% ================================================================
+
+\needspace{12\baselineskip}
+\section{A Whip, a Collision, and a Fight with the Air}
+
+We can understand almost everything about a field goal without a single equation. The only idea we need is this:
+
+\begin{center}
+\fbox{\parbox{0.82\textwidth}{\centering
+\textbf{A field goal is decided twice: once in the hundredth of a second\\ the foot touches the ball, and again in the three and a half seconds\\ the air spends trying to take back what the foot gave it.}
+}}
+\end{center}
+
+That's the whole story. Everything below is a consequence.
+
+\subsection{The leg is a whip}
+
+Watch a kicker in slow motion and you'll notice that the leg doesn't swing like a door on a hinge. It cracks like a whip. The motion starts at the hip: the big muscles of the trunk and thigh haul the thigh forward while the knee stays bent, the lower leg trailing behind like the loose end of a rope. Then, a few hundredths of a second before contact, something that looks backwards happens. The thigh \textit{slows down}---and as it slows, the lower leg snaps forward faster than ever.
+
+That's not a coincidence; it's the whole trick. A decelerating thigh doesn't throw its energy away. It hands it to the lower leg through the knee, the way the handle of a whip hands its motion down to the tip. Each link in the chain is lighter than the one before it, so the same energy shows up as more speed. In the simple two-link model of Elliott's leg that we build in Part~2, the muscles around the knee supply only about a sixth of the energy the lower leg carries into the ball. Nearly all the rest is put in by the hip and relayed down the chain. By the instant of contact, the foot is moving at roughly 50 miles per hour.
+
+\subsection{Ten milliseconds of violence}
+
+Then comes the collision. For about eight thousandths of a second the foot and the ball move together. In that sliver of time the ball is visibly flattened against the foot, and the foot pushes on it with an average force of several hundred pounds---physicist Timothy Gay estimates around 450 pounds over about 8 milliseconds, with a peak above 1,000 [4]. The ball travels about five inches while still squashed against the foot.
+
+Then it springs back, and here is the first absurdity: \textit{the ball leaves the foot faster than the foot was moving}. This isn't a violation of anything. When a heavy object strikes a light, springy one, the light one rebounds from it the way a tennis ball rebounds from a moving racket: it picks up the racket's speed \textit{plus} its own bounce. A perfectly springy ball struck by an infinitely heavy foot would leave at twice the foot's speed. Real feet are not infinitely heavy and real footballs are not perfectly springy, so the multiplier is closer to 1.2--1.4. A 50-mph foot makes a 60--70-mph ball. Lab measurements of collegiate kickers put typical launch speeds near 65 mph [5], and an analysis of more than 3,800 radar-tracked Cleveland Browns practice kicks contrasted a 75-mph kick landing in a high-success zone with a 60-mph kick landing in a low-success one [6].
+
+Where the foot strikes matters as much as how hard. A kicker hits the ball below its center, so the push doesn't pass through the ball's center of mass. An off-center push makes things spin: the ball leaves tumbling end over end with backspin, at something like ten revolutions per second---about thirty flips before it reaches the uprights. That tumble is a feature, not a bug. A ball that tumbles cleanly in one plane shows the air the same sequence of shapes on every revolution, so the aerodynamic pushes average out and the ball flies true. Strike it a little to one side and the spin axis tilts; the tumble then generates a sideways force---the same Magnus effect that curves a baseball---and the kick hooks. Every kicker knows that feeling.
+
+\subsection{In a vacuum, it's a 110-yard kick}
+
+Now the air. Air resistance grows with the \textit{square} of speed: double the speed and the air pushes back four times as hard. For a football launched at 70 mph, the result is startling. At the moment it leaves the foot, the air is pushing back on the ball with a force about equal to the ball's own weight. Put differently, a 70-mph kick is launched at roughly the ball's \textit{terminal velocity}---the speed at which a football dropped from a skyscraper would stop speeding up. For the first part of its flight, the ball is braking at about one $g$ on top of gravity.
+
+Figure~\ref{fig:traj} shows Elliott's 61-yarder as our calibrated model reconstructs it, next to its twin in a world without air. The real ball crosses the uprights about 3.4 seconds after the kick, roughly 17 feet up, having slowed from 70 to about 42 mph. It has given more than half of its launch energy to the air. The airless twin, meanwhile, is still near the top of its arc as it sails over the crossbar nearly 75 feet up; it comes down about 109 yards from the hold, high in the stands behind the end zone.
+
+Notice the shape, too. In a vacuum the path is a symmetric parabola. With air, the descent is steeper and shorter than the climb: the ball spends its speed on the way up and has less of it left to carry it forward on the way down. Kickers say long field goals ``die'' at the end. That is exactly what they do.
+
+In a physics class, air resistance is a footnote. For a football, it's the main character: about 40\% of the distance Elliott's leg could reach in a vacuum is taken away by the air.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[apstyle, height=6.4cm,
+  xmin=0, xmax=112, ymin=0, ymax=82,
+  xlabel={Distance from the hold (yards)}, ylabel={Height (feet)},
+  xtick={0,10,20,30,40,50,60,70,80,90,100,110},
+  ytick={0,20,40,60,80}]
+\addplot[airgray, dashed, very thick] coordinates {(0.00,0.49) (1.38,4.24) (2.76,7.89) (4.14,11.45) (5.52,14.91) (6.90,18.27) (8.27,21.54) (9.65,24.71) (11.03,27.79) (12.41,30.77) (13.79,33.65) (15.17,36.44) (16.55,39.13) (17.93,41.72) (19.31,44.22) (20.69,46.62) (22.06,48.92) (23.44,51.13) (24.82,53.24) (26.20,55.26) (27.58,57.18) (28.96,59.00) (30.34,60.73) (31.72,62.36) (33.10,63.89) (34.48,65.33) (35.85,66.67) (37.23,67.92) (38.61,69.07) (39.99,70.12) (41.37,71.08) (42.75,71.94) (44.13,72.70) (45.51,73.37) (46.89,73.94) (48.27,74.42) (49.65,74.79) (51.02,75.08) (52.40,75.26) (53.78,75.35) (55.16,75.35) (56.54,75.25) (57.92,75.05) (59.30,74.75) (60.68,74.36) (62.06,73.87) (63.44,73.29) (64.81,72.61) (66.19,71.83) (67.57,70.96) (68.95,69.99) (70.33,68.92) (71.71,67.76) (73.09,66.50) (74.47,65.15) (75.85,63.70) (77.23,62.15) (78.60,60.51) (79.98,58.77) (81.36,56.93) (82.74,55.00) (84.12,52.97) (85.50,50.85) (86.88,48.63) (88.26,46.31) (89.64,43.90) (91.02,41.39) (92.40,38.78) (93.77,36.08) (95.15,33.28) (96.53,30.39) (97.91,27.40) (99.29,24.31) (100.67,21.12) (102.05,17.84) (103.43,14.47) (104.81,11.00) (106.19,7.43) (107.56,3.76) (108.94,0.00)};
+\addplot[midnight, very thick] coordinates {(0.00,0.49) (1.16,3.66) (2.31,6.71) (3.44,9.66) (4.56,12.50) (5.66,15.23) (6.75,17.86) (7.83,20.39) (8.89,22.82) (9.94,25.15) (10.98,27.39) (12.01,29.53) (13.02,31.58) (14.03,33.54) (15.02,35.41) (16.01,37.20) (16.98,38.89) (17.94,40.50) (18.90,42.02) (19.85,43.46) (20.78,44.82) (21.71,46.10) (22.63,47.30) (23.55,48.41) (24.45,49.45) (25.35,50.41) (26.24,51.29) (27.12,52.10) (28.00,52.83) (28.87,53.49) (29.73,54.07) (30.58,54.58) (31.43,55.01) (32.27,55.37) (33.11,55.66) (33.94,55.88) (34.76,56.03) (35.58,56.11) (36.39,56.12) (37.20,56.06) (38.00,55.93) (38.79,55.73) (39.58,55.46) (40.36,55.13) (41.14,54.73) (41.91,54.27) (42.68,53.73) (43.44,53.14) (44.20,52.47) (44.95,51.75) (45.70,50.95) (46.44,50.10) (47.17,49.18) (47.90,48.20) (48.63,47.16) (49.35,46.05) (50.06,44.88) (50.77,43.66) (51.48,42.37) (52.18,41.02) (52.87,39.62) (53.56,38.15) (54.24,36.63) (54.92,35.05) (55.60,33.41) (56.27,31.71) (56.93,29.96) (57.59,28.16) (58.24,26.30) (58.89,24.38) (59.53,22.41) (60.17,20.39) (60.80,18.31) (61.43,16.19) (62.05,14.01) (62.66,11.78) (63.27,9.50) (63.88,7.17) (64.48,4.80) (65.08,2.37) (65.64,0.00)};
+% goalpost at 61 yards: post to crossbar, then uprights (35 ft above bar)
+\draw[postgold, line width=1.6pt] (axis cs:61,0) -- (axis cs:61,10);
+\draw[postgold, line width=1.0pt] (axis cs:61,10) -- (axis cs:61,45);
+\fill[postgold] (axis cs:61,10) circle (2pt);
+\draw[gray, densely dotted] (axis cs:7,0) -- (axis cs:7,26);
+\node[font=\footnotesize, gray, anchor=south west] at (axis cs:7.6,0.6) {line of scrimmage};
+\node[font=\footnotesize, postgold!80!black, anchor=west, align=left] at (axis cs:62,30) {goalposts\\(crossbar 10 ft)};
+\node[font=\footnotesize, midnight, anchor=west, align=left] at (axis cs:66,6) {with air: lands\\at 66 yd, 3.7 s};
+\node[font=\footnotesize, gray, anchor=west, align=left] at (axis cs:86,63) {no air: lands at\\109 yd, 4.3 s};
+\node[font=\footnotesize, midnight, anchor=south] at (axis cs:36,57) {apex 56 ft};
+\node[font=\footnotesize, gray, anchor=north] at (axis cs:54.5,72.8) {apex 75 ft};
+\end{axis}
+\end{tikzpicture}
+\caption{Elliott's 61-yarder in our calibrated model (solid): launched at 70~mph and about 42.5$^\circ$ on a warm day, it passes the uprights 3.4~s later, roughly 7~feet above the crossbar, and would land 66~yards from the hold. The same kick without air (dashed) would still be climbing near its peak at the goalposts and would come down 109~yards away. The vertical scale is stretched relative to the horizontal.}
+\label{fig:traj}
+\end{figure}
+
+\subsection{Forty-two degrees, and why it barely matters}
+
+Every physics student learns that 45 degrees gives the longest throw. That answer assumes no air and a landing at the same height as the launch. A field goal breaks both assumptions. The ball has to clear a crossbar 10 feet up, which by itself argues for a slightly \textit{steeper} launch: in a vacuum, the best angle for a 61-yarder is about 46.5 degrees. But the air argues the other way, and the air wins. Every second the ball spends aloft is another second of braking, and steep kicks spend the most time aloft. Trading a little height for a quicker trip pays off, and the best angle for Elliott's leg in still air comes out near \textbf{42 degrees}.
+
+Here's the part that surprises people: it barely matters. The range is a broad, flat hill as a function of angle. Anything between about 37 and 48 degrees gets within a yard of the maximum, and anything between 35 and 50 degrees within two (Part~2, Figure~\ref{fig:angle}). Nature is forgiving about angle precisely where kickers have the least fine control over it. The things that are not forgiving---raw speed and direction---are what kickers actually obsess over.
+
+There is a floor, though. The ball must clear the outstretched hands of the rushers at the line of scrimmage, only seven yards from the hold. Below about 30 degrees, Elliott's kick would cross the line under 11\textonehalf{} feet high, in danger of being blocked. At 42 degrees it crosses at about 18 feet. And the wind moves the target angle: with the wind at your back you want more hang time, so kick higher (about 45 degrees with a 15-mph tailwind); into the wind you want less exposure, so kick lower (about 38 degrees into 15 mph).
+
+\subsection{Threading a 5.8-degree needle}
+
+Distance is only half the job. The uprights are 18 feet 6 inches apart, which from 61 yards away means the ball has to leave the foot within a window just 5.8 degrees wide---2.9 degrees either side of perfect [5]. Hold your thumb out at arm's length: it covers about two degrees of sky. The whole window for a 61-yarder is three thumbs wide. Every degree of error moves the ball about three feet sideways by the time it reaches the posts.
+
+The window shrinks in direct proportion to distance. An extra point, from 33 yards, has a window nearly twice as wide (10.7 degrees). So long kicks are hard for a reason that has nothing to do with leg strength: the target gets narrower even as everything else gets harder.
+
+\subsection{The Linc's invisible defender}
+
+Now put the needle in Philadelphia. Lincoln Financial Field runs more or less north--south, so when the wind comes out of the west---as it did for the Eagles' playoff game in January 2026---it doesn't blow down the field. It blows across it and then, in the words of an AccuWeather meteorologist, goes ``swirling around in the Linc'' [7]. The stadium has a personality. Its south end is the closed end, partially shielded from the wind, and Elliott generally finds it the easier end to kick toward [8, 9]. The north end is more exposed. The team's own website describes the place as a hard stadium to navigate, with a swirling wind that comes off the water when the temperature drops [10], and Eagles special-teams coordinator Michael Clay has said that certain landmarks around the bowl tell a kicker more about the wind than the flags on the goalposts do [11].
+
+What does a crosswind actually do to a field goal? The intuitive picture---the wind grabs the ball and shoves it sideways like a leaf---is wrong in an instructive way. Artillery officers worked out the right picture in the nineteenth century, and it is one of the most beautiful results in this article: \textit{the sideways drift equals the wind speed multiplied by the ball's lag}, the extra time the flight takes compared with a ball that never slowed down. A ball that felt no drag would not drift at all, no matter how hard the wind blew across it. Drift is a side effect of the ball slowing down.
+
+For Elliott's 61-yarder, the lag is about one second (the real flight to the posts takes about 3.4 seconds instead of the 2.4 it would take at undiminished speed). A 10-mph crosswind is about 15 feet per second. So a perfectly aimed kick drifts about \textbf{15 feet}---and the upright is only 9\textonequarter{} feet from the middle. The kick misses by six feet. To make it, Elliott must aim about 4.8 degrees into the wind---at a spot about 15 feet from the middle, six feet \textit{outside} the upright---and trust the air to bring the ball back (Figure~\ref{fig:topview}). Since the whole acceptance window is only $\pm 2.9$ degrees, the correction is bigger than the target. And at the Linc the wind doesn't hold still while the ball is in the air. A five-mph swing in the crosswind during the flight moves a 61-yarder by more than seven feet.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[apstyle, height=6.0cm,
+  xmin=0, xmax=66, ymin=-22, ymax=22,
+  xlabel={Distance from the hold (yards)}, ylabel={Sideways position (feet)},
+  xtick={0,10,20,30,40,50,61}, ytick={-20,-10,0,10,20}]
+\fill[midnight, opacity=0.07] (axis cs:0,0) -- (axis cs:61,9.25) -- (axis cs:61,-9.25) -- cycle;
+\draw[midnight!60, thin] (axis cs:0,0) -- (axis cs:61,9.25);
+\draw[midnight!60, thin] (axis cs:0,0) -- (axis cs:61,-9.25);
+\draw[gray, densely dashed] (axis cs:0,0) -- (axis cs:64,0);
+\addplot[arrowred, very thick] coordinates {(0.00,0.00) (1.45,0.01) (2.88,0.03) (4.29,0.07) (5.67,0.12) (7.02,0.18) (8.36,0.26) (9.67,0.35) (10.97,0.45) (12.24,0.56) (13.50,0.68) (14.74,0.82) (15.97,0.96) (17.17,1.11) (18.36,1.27) (19.54,1.44) (20.70,1.62) (21.85,1.80) (22.99,2.00) (24.11,2.20) (25.22,2.41) (26.32,2.62) (27.40,2.84) (28.48,3.07) (29.54,3.31) (30.59,3.55) (31.63,3.80) (32.66,4.05) (33.69,4.31) (34.70,4.58) (35.70,4.85) (36.69,5.12) (37.67,5.41) (38.65,5.69) (39.61,5.98) (40.57,6.28) (41.52,6.58) (42.46,6.89) (43.39,7.20) (44.31,7.52) (45.22,7.84) (46.13,8.17) (47.02,8.50) (47.91,8.84) (48.79,9.18) (49.66,9.53) (50.53,9.88) (51.38,10.23) (52.23,10.59) (53.07,10.96) (53.90,11.33) (54.72,11.71) (55.54,12.09) (56.34,12.47) (57.14,12.86) (57.93,13.25) (58.71,13.65) (59.48,14.06) (60.24,14.47) (61.00,14.88)};
+\addplot[arrowgreen!70!black, very thick, densely dashed] coordinates {(0.00,0.00) (1.46,-0.36) (2.90,-0.69) (4.31,-1.01) (5.70,-1.30) (7.06,-1.57) (8.40,-1.83) (9.72,-2.07) (11.02,-2.29) (12.30,-2.49) (13.56,-2.68) (14.81,-2.86) (16.03,-3.02) (17.24,-3.16) (18.44,-3.30) (19.62,-3.42) (20.78,-3.53) (21.93,-3.62) (23.07,-3.71) (24.19,-3.78) (25.30,-3.85) (26.40,-3.90) (27.49,-3.94) (28.56,-3.98) (29.62,-4.00) (30.68,-4.02) (31.72,-4.03) (32.75,-4.02) (33.77,-4.01) (34.78,-3.99) (35.78,-3.97) (36.77,-3.93) (37.76,-3.89) (38.73,-3.84) (39.69,-3.78) (40.65,-3.71) (41.59,-3.64) (42.53,-3.56) (43.46,-3.47) (44.38,-3.38) (45.29,-3.28) (46.19,-3.17) (47.09,-3.05) (47.97,-2.93) (48.85,-2.80) (49.72,-2.66) (50.58,-2.51) (51.43,-2.36) (52.28,-2.20) (53.11,-2.04) (53.94,-1.87) (54.76,-1.69) (55.57,-1.50) (56.37,-1.31) (57.16,-1.11) (57.95,-0.90) (58.72,-0.69) (59.49,-0.46) (60.25,-0.24) (61.00,0.00)};
+\draw[postgold, line width=2.2pt] (axis cs:61,9.25) -- (axis cs:61,-9.25);
+\fill[postgold] (axis cs:61,9.25) circle (2.6pt);
+\fill[postgold] (axis cs:61,-9.25) circle (2.6pt);
+\node[font=\footnotesize, arrowred, anchor=south east] at (axis cs:59.5,16.3) {aimed at the middle: misses by 6 ft};
+\node[font=\footnotesize, arrowgreen!60!black, anchor=north, align=center] at (axis cs:33,-9.3) {aimed 4.8$^\circ$ upwind: drifts back to the middle};
+\node[font=\footnotesize, midnight, anchor=east] at (axis cs:60.4,-13.0) {uprights};
+\draw[-{Stealth[length=7pt]}, thick, gray] (axis cs:7,-18.5) -- (axis cs:7,-12);
+\node[font=\footnotesize, gray, anchor=west] at (axis cs:7.8,-16.2) {10-mph crosswind};
+\end{axis}
+\end{tikzpicture}
+\caption{A 61-yarder seen from above, in a steady 10-mph crosswind. The shaded wedge is the 5.8$^\circ$ window of directions that would be good in still air. Aimed down the middle (solid), the ball drifts about 15~feet and misses outside the upright. Aimed about 4.8$^\circ$ into the wind (dashed), it bends back to the center. The sideways scale is stretched enormously; real uprights are 18.5~feet apart at the end of a 183-foot kick.}
+\label{fig:topview}
+\end{figure}
+
+Drift also explains why distance makes wind so much worse. The lag grows with the length of the flight, so drift grows faster than the square of distance: a 10-mph crosswind moves an extra point only about 4 feet, a 50-yarder about 10, a 61-yarder about 15. Double the distance and you roughly quadruple the drift---while the window gets half as wide.
+
+Temperature matters too, because cold air is dense air. A 20$^\circ$F December afternoon costs Elliott about two yards of range compared with a mild 59$^\circ$F day; a 95$^\circ$F day gives back about a yard and a half. Humidity helps, which sounds backwards but isn't: a water molecule is lighter than the nitrogen and oxygen molecules it displaces, so muggy air is \textit{thinner} than dry air. Altitude helps most of all. Denver's air is about 18\% less dense than Philadelphia's, worth about four and a half extra yards---and Matt Prater's 64-yarder, which stood as the NFL record from 2013 until 2021, was kicked there. Cold also stiffens the ball itself, making it less springy off the foot, and rain makes it heavier. Our model leaves those effects out, so if anything it understates how hard a December kick at the Linc really is.
+
+\subsection{So how far could Jake Elliott kick?}
+
+Now we can answer the question in the subtitle. To do it honestly, we need a model of \textit{Elliott's} leg rather than a generic one, so we calibrate. By the \textit{Inquirer}'s account, his maximum field-goal range is usually about 60 yards---he tests his leg from different spots on the field hours before each kickoff---and his career long is the 61-yarder, kicked on a warm afternoon [12, 5]. So we assume that his best swing, in still 59$^\circ$F air at sea level, is good from \textbf{62 yards}, launched at 70 mph. Everything else follows from the physics. (Part~2 shows that the conclusions shift by only a few yards if his true launch speed is 65 or 75 mph instead.)
+
+Then we turn the knobs. Table~\ref{tab:howfar} and Figure~\ref{fig:wind} collect the answers, and the headline is simple: \textbf{every mile per hour of wind along the field is worth about 0.8 yards}, in either direction. A tailwind of about 7 mph is all it would take for Elliott's leg to be good from 68 yards, the current NFL record, set by Jacksonville's Cam Little in 2025 [13]. A steady 20-mph tailwind makes him good from about 78. Put that wind behind him on the best possible Philadelphia day---95$^\circ$F, muggy, with low barometric pressure---and he's good from about \textbf{80 yards}, with the best launch angle steepened to about 45 degrees to give the wind more time to work. That is our answer for ``perfect but plausible.'' Across the uncertainty in his launch speed, it lands between about 75 and 84 yards.
+
+Then there's ``perfect but absurd.'' The longest field goal the rules permit is 116 yards: the ball snapped from your own 1-yard line, held six yards deep in your own end zone, and kicked the length of the field. For Elliott to make it, he would need a tailwind of roughly 90 mph---a Category~1 hurricane---and he should kick it at about 58 degrees, nearly lobbing it, because in a hurricane the winning strategy is to get the ball up into the wind and let it ride. (Elliott has already kicked through a playoff snowstorm that the \textit{Inquirer} headlined with the words ``It was like a hurricane situation'' [14]. He had an uneven day and still hit the clutch field goals.) In the other direction, a 38-mph headwind would make even an extra point impossible.
+
+Take away the air entirely and the same leg is good from 106 yards. On Mars, with 38\% of Earth's gravity and air about 1.6\% as dense, he's good from roughly 275 yards. On the Moon, with no air and one-sixth gravity, about 660 yards---more than five football fields. And for completeness: the rotation of the Earth deflects a 61-yard kick at Philadelphia's latitude by about \textit{half a centimeter}. If anyone ever tells you a kick missed because of the Coriolis effect, you may laugh.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{9.3cm} r r@{}}
+\toprule
+\textbf{Conditions (Elliott's 70-mph swing, perfect launch angle)} & \textbf{Good from} & \textbf{Best angle} \\
+\midrule
+Into a 15-mph headwind, 59$^\circ$F & 50 yd & 38$^\circ$ \\
+Still air, 20$^\circ$F December day & 60 yd & 42$^\circ$ \\
+Still air, 59$^\circ$F (the calibration point) & 62 yd & 42$^\circ$ \\
+Still air, 85$^\circ$F (a warm September afternoon) & 63 yd & 43$^\circ$ \\
+Still air, 95$^\circ$F, 80\% humidity, low pressure & 64 yd & 43$^\circ$ \\
+Still air, Denver, 59$^\circ$F & 66 yd & 43$^\circ$ \\
+10-mph tailwind, 59$^\circ$F & 70 yd & 44$^\circ$ \\
+20-mph tailwind, 59$^\circ$F & 78 yd & 45$^\circ$ \\
+\textbf{The dream day at the Linc: 95$^\circ$F, humid, low pressure, 20-mph tailwind} & \textbf{80 yd} & 45$^\circ$ \\
+The dream day with a 30-mph tailwind & 86 yd & 46$^\circ$ \\
+Denver, 90$^\circ$F, 20-mph tailwind & 83 yd & 45$^\circ$ \\
+\midrule
+The longest legal field goal (116 yd): tailwind required & $\approx$ 90 mph & 58$^\circ$ \\
+No air at all (Earth's gravity) & 106 yd & 46$^\circ$ \\
+Mars (thin air, 38\% gravity) & $\approx$ 275 yd & 45$^\circ$ \\
+The Moon (no air, 17\% gravity) & $\approx$ 660 yd & 45$^\circ$ \\
+\bottomrule
+\end{tabular}
+\caption{How far could Jake Elliott kick? ``Good from'' is the longest field goal that clears the 10-foot crossbar, the same quantity television's ball-tracking radar reports [15]. Every row uses the same leg and the same calibrated model; only the air changes. Winds are steady and blow straight down the field.}
+\label{tab:howfar}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[apstyle, width=0.96\linewidth, height=6.4cm,
+  xmin=-40, xmax=70, ymin=25, ymax=112,
+  xlabel={Wind along the field (mph; negative = headwind, positive = tailwind)},
+  ylabel={Good from (yards)},
+  xtick={-40,-30,-20,-10,0,10,20,30,40,50,60,70},
+  ytick={30,40,50,60,70,80,90,100,110}]
+\draw[gray, densely dashed] (axis cs:-40,68) -- (axis cs:70,68);
+\node[font=\footnotesize, gray, anchor=south west] at (axis cs:-39,68) {NFL record, 68 yd};
+\draw[gray, densely dotted] (axis cs:-40,33) -- (axis cs:70,33);
+\node[font=\footnotesize, gray, anchor=south west] at (axis cs:-12,33) {extra point, 33 yd};
+\addplot[midnight, very thick] coordinates {(-40.00,32.13) (-37.50,33.62) (-35.00,35.17) (-32.50,36.78) (-30.00,38.46) (-27.50,40.19) (-25.00,41.98) (-22.50,43.82) (-20.00,45.71) (-17.50,47.64) (-15.00,49.61) (-12.50,51.62) (-10.00,53.66) (-7.50,55.73) (-5.00,57.81) (-2.50,59.90) (0.00,62.00) (2.50,64.10) (5.00,66.19) (7.50,68.26) (10.00,70.31) (12.50,72.33) (15.00,74.31) (17.50,76.24) (20.00,78.12) (22.50,79.94) (25.00,81.70) (27.50,83.37) (30.00,84.97) (32.50,86.48) (35.00,87.89) (37.50,89.21) (40.00,90.43) (42.50,91.56) (45.00,92.59) (47.50,93.54) (50.00,94.43) (52.50,95.31) (55.00,96.20) (57.50,97.13) (60.00,98.11) (62.50,99.17) (65.00,100.30) (67.50,101.51) (70.00,102.81)};
+\addplot[only marks, mark=*, mark size=2.2pt, midnight] coordinates {(0,62.0) (10,70.31) (20,78.12) (-15,49.61)};
+\node[font=\footnotesize, midnight, anchor=north west] at (axis cs:0.8,61.5) {still air: 62};
+\node[font=\footnotesize, midnight, anchor=north west] at (axis cs:10.8,66.6) {10 mph: 70};
+\node[font=\footnotesize, midnight, anchor=north west] at (axis cs:20.8,77.6) {20 mph: 78};
+\node[font=\footnotesize, midnight, anchor=north west] at (axis cs:-14.2,49.2) {15-mph headwind: 50};
+\addplot[only marks, mark=o, mark size=2.4pt, midnight] coordinates {(-38.52,33)};
+\node[font=\footnotesize, midnight, anchor=west] at (axis cs:-37,29.4) {38-mph headwind: no extra points};
+\draw[-{Stealth[length=6pt]}, gray] (axis cs:52,106) -- (axis cs:68.5,106);
+\node[font=\footnotesize, gray, anchor=east] at (axis cs:52,106) {116 yd needs $\approx$90 mph};
+\end{axis}
+\end{tikzpicture}
+\caption{How far Elliott's leg is good from as the wind changes, with the launch angle re-optimized at every point. Near still air the curve is nearly a straight line with a slope of about 0.8 yards per mph. It flattens in strong winds, then steepens again at hurricane strength, as the best strategy shifts toward lofting the ball high and letting the wind carry it.}
+\label{fig:wind}
+\end{figure}
+
+\subsection{The case for Jake Elliott}
+
+Physics can explain why a field goal is hard. It can't tell you who is great. That takes a record, and Elliott's is more interesting than a single number can capture.
+
+Start with the honest part. In the regular season, Elliott has been very good rather than otherworldly: 216 of 258 field goals through 2025, about 84\% [16]. That trails the most accurate kickers of his era, and his last two regular seasons were the roughest of his career---77.8\% in 2024, including just 1 of 7 from 50 yards and beyond, and a career-worst 74.1\% in 2025 [16, 17]. His 2025 season ended with a wild-card loss to San Francisco in which he made both of his field-goal attempts but missed an extra point off the upright on a windy night [18]. The Eagles reworked his contract and kept him for 2026, his tenth season in Philadelphia [19].
+
+Now the case.
+
+\begin{itemize}[nosep]
+  \item \textbf{When the games matter most, he is almost perfect.} He has made 28 of 29 field goals in 16 playoff games [16]. He is 9 for 9 on field goals across three Super Bowls. In Super Bowl LIX he made all four of his attempts, from 48, 48, 50, and 29 yards, and his 16 points set a Super Bowl record for a kicker; he became the first kicker to make three field goals of 48 yards or longer in one Super Bowl [20]. As a rookie, in Super Bowl LII, he hit a 46-yarder late in the fourth quarter of the game the Eagles won [20].
+  \item \textbf{When the clock is running out, he doesn't miss.} Through late 2023, he had never missed a game-tying or go-ahead field goal in the final two minutes or overtime: 8 for 8 [21].
+  \item \textbf{He has range, and he has it in bad air.} The 61-yarder came as a rookie, twelve days off a practice squad. In November 2023 he kicked a 59-yarder in a steady downpour with 10-plus-mph gusts swirling through the Linc to force overtime against Buffalo---the kick he called the most difficult of his career [12].
+  \item \textbf{At his peak, he was among the very best.} He made the Pro Bowl in 2021, hitting a then--team-record 90.9\%, and was a second-team All-Pro in 2023 with a franchise-record 93.8\% [3].
+\end{itemize}
+
+And then there's the physics, which is the part box scores leave out. A kicker's percentage is not a property of his leg alone; it is a property of his leg \textit{and his air}. Everything in this article says the Linc is a hard place to be accurate: an outdoor, north--south bowl where a crosswind of a few miles per hour can push a long kick by many feet, where the wind swirls, and where December air is dense and cold. Part~2 puts a number on it: for a kicker whose aim alone would make about 95\% of his 61-yarders in still air, an uncertainty of just $\pm 5$ mph in the effective crosswind drops that to about 70\%. Kickers who play half their games under a roof get to leave that uncertainty in the parking lot. Elliott has spent nine-plus seasons kicking into it.
+
+Part~2 also does the arithmetic on the playoffs: if Elliott's 29 postseason attempts had been made at his regular-season rate, the chance of going 28 for 29 would be under 4\%. Maybe he has been lucky. Maybe his playoff attempts were a little easier. Or maybe the simplest reading is the right one---that he is at his best exactly when the stakes are highest. ``Greatest ever'' is an argument, not a theorem. But if greatness means delivering when championships are decided, very few kickers in the history of the sport have a record like his.
+
+\subsection{The complete picture}
+
+Without a single equation, one idea---\textit{a field goal is decided once by the foot and again by the air}---has delivered all five claims:
+
+\begin{itemize}[nosep]
+  \item \textbf{The foot's part} takes about 8 milliseconds. The leg works like a whip, relaying the hip's energy down to the foot, and the springy collision launches the ball faster than the foot was moving: about 70 mph from a 50-mph foot.
+  \item \textbf{The air's part} is enormous. At launch, drag equals the ball's weight; by the uprights, more than half the kick's energy is gone. Without air, a 61-yard kick would land 109 yards away.
+  \item \textbf{The angle} that maximizes distance is about 42 degrees---below the textbook 45 because air punishes hang time---and the maximum is so flat that $\pm 5$ degrees costs only about a yard.
+  \item \textbf{Accuracy} is a needle that narrows with distance (5.8 degrees at 61 yards), and a crosswind pushes the ball sideways by the wind speed times the flight's lag: about 15 feet at 61 yards in a 10-mph breeze.
+  \item \textbf{The maximum}: with a perfect launch, Elliott is good from about 62 yards in still air, about 80 on a hot, muggy day with a 20-mph wind at his back, and from anywhere on the field in a hurricane.
+\end{itemize}
+
+The lesson, which we'll widen at the end, is this: \textit{the most important player on the field during a field goal is invisible}. The kicker has a hundredth of a second. The air has three and a half.
+
+% ================================================================
+% PART 2
+% ================================================================
+
+\section{The Physics, Made Rigorous}
+
+Time to justify the hand-waving. Part~1 rested on four quantitative claims: that a chain of limbs funnels energy toward its tip; that a springy collision multiplies speed; that drag on a kicked football is as large as gravity; and that wind enters the problem only through the ball's velocity \textit{relative to the air}. Let's derive each, then assemble the model that produced every number in Part~1.
+
+\subsection{The leg as a double pendulum}
+
+Model the kicking leg as two rigid links hinged at a fixed hip: a thigh (mass $m_1$, length $l_1$, center of mass a distance $a_1$ from the hip, moment of inertia $I_1$ about that center) and a shank-plus-foot (mass $m_2$, center of mass $a_2$ below the knee, moment of inertia $I_2$). Let $\theta_1$ and $\theta_2$ be the links' angles from the downward vertical, positive in the direction of the kick. The Lagrangian is [22]
+\begin{equation}
+  \mathcal{L} = \tfrac12 A\dot\theta_1^2 + \tfrac12 C\dot\theta_2^2 + B\cos(\theta_1-\theta_2)\,\dot\theta_1\dot\theta_2
+  + (m_1a_1+m_2l_1)\,g\cos\theta_1 + m_2a_2\,g\cos\theta_2,
+  \label{eq:lag}
+\end{equation}
+with $A = I_1 + m_1a_1^2 + m_2l_1^2$, $B = m_2l_1a_2$, and $C = I_2 + m_2a_2^2$. The hip muscles apply a torque $\tau_h$ to the thigh; the knee muscles apply $\tau_k$ to the shank and, by Newton's third law, $-\tau_k$ to the thigh. With $\Delta \equiv \theta_1-\theta_2$ (the knee's flexion angle), the Euler--Lagrange equations are
+\begin{align}
+  A\ddot\theta_1 + B\cos\Delta\,\ddot\theta_2 + B\sin\Delta\,\dot\theta_2^2 + (m_1a_1+m_2l_1)\,g\sin\theta_1 &= \tau_h-\tau_k, \label{eq:dp1}\\
+  C\ddot\theta_2 + B\cos\Delta\,\ddot\theta_1 - B\sin\Delta\,\dot\theta_1^2 + m_2a_2\,g\sin\theta_2 &= \tau_k. \label{eq:dp2}
+\end{align}
+Solve the second for the shank's angular acceleration:
+\begin{equation}
+  C\ddot\theta_2 = \tau_k \;\underbrace{-\,B\cos\Delta\,\ddot\theta_1}_{\text{braking thigh}}\;\underbrace{+\,B\sin\Delta\,\dot\theta_1^{\,2}}_{\text{centrifugal fling}}\;-\;m_2a_2\,g\sin\theta_2 .
+  \label{eq:whip}
+\end{equation}
+This is the whip in two terms. Neither requires a single knee muscle. When the thigh \textit{decelerates} ($\ddot\theta_1<0$) with the knee bent ($\cos\Delta>0$), the first term is positive: braking the thigh drives the shank forward. When the knee is flexed ($\Delta>0$) and the thigh is turning, the second term is positive too: the knee is being swung around an arc, and the shank is flung outward like a stone in a sling. The energy behind both terms arrives through the knee joint's reaction force, which does positive work on the shank and equal negative work on the thigh. That is the channel through which the hip's work reaches the foot.
+
+To see the size of the effect, take Winter's anthropometric fractions [23] for a 75.7-kg, 1.75-m body (Elliott is listed at 5$'$9$''$ and 167 pounds [3]): $m_1 = 7.6$~kg, $l_1 = 0.43$~m, $a_1 = 0.19$~m, $I_1 = 0.145\ \text{kg\,m}^2$; $m_2 = 4.6$~kg, $a_2 = 0.26$~m, $I_2 = 0.148\ \text{kg\,m}^2$; and a contact point on the instep 0.47~m below the knee. Start from rest with the thigh 35$^\circ$ behind vertical and the knee bent 80$^\circ$. Drive the hip with 400~N\,m, switched on over 30~ms and off between 120 and 170~ms, and the knee with a modest 100~N\,m ramped on over the first 50~ms. Then integrate \eqref{eq:dp1}--\eqref{eq:dp2} until the shank passes vertical, where the ball sits. (A fixed hip leaves out the pelvis's rotation and the approach run, so these torques are deliberately generous stand-ins. The model is meant to show the mechanism, not to reproduce Elliott's joint torques.)
+
+Figure~\ref{fig:whip} shows the result. The thigh's angular velocity peaks at 15~rad/s about 89~ms into the swing, then falls to 4~rad/s by impact, while the shank accelerates all the way to 45~rad/s. The foot meets the ball at 130~ms moving 22.7~m/s (51~mph). The energy bookkeeping tells the story: the hip does 459~J of work and the knee muscles only 87~J, yet the shank arrives with 561~J of kinetic energy while the thigh keeps just 4~J. The knee muscles' net work was about 16\% of the lower leg's energy at impact. The rest, apart from about 18~J from gravity, was supplied by the hip and relayed down the chain.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[apstyle, height=5.8cm,
+  xmin=0, xmax=135, ymin=-2, ymax=50,
+  xlabel={Time since the start of the swing (ms)}, ylabel={Angular velocity (rad/s)},
+  xtick={0,20,40,60,80,100,120}, ytick={0,10,20,30,40,50}]
+\addplot[arrowred, very thick, densely dashed] coordinates {(0.0,0.00) (2.6,0.04) (5.2,0.11) (7.8,0.23) (10.5,0.43) (13.1,0.71) (15.7,1.09) (18.3,1.57) (20.9,2.14) (23.5,2.78) (26.1,3.47) (28.7,4.18) (31.4,4.89) (34.0,5.57) (36.6,6.24) (39.2,6.89) (41.8,7.52) (44.4,8.14) (47.0,8.74) (49.6,9.33) (52.3,9.91) (54.9,10.47) (57.5,11.02) (60.1,11.55) (62.7,12.05) (65.3,12.53) (67.9,12.99) (70.5,13.40) (73.2,13.78) (75.8,14.12) (78.4,14.40) (81.0,14.64) (83.6,14.81) (86.2,14.92) (88.8,14.96) (91.4,14.93) (94.1,14.82) (96.7,14.63) (99.3,14.34) (101.9,13.97) (104.5,13.51) (107.1,12.96) (109.7,12.31) (112.3,11.56) (115.0,10.73) (117.6,9.80) (120.2,8.79) (122.8,7.70) (125.4,6.54) (128.0,5.32)};
+\addplot[midnight, very thick] coordinates {(0.0,0.00) (2.6,0.05) (5.2,0.11) (7.8,0.17) (10.5,0.24) (13.1,0.32) (15.7,0.42) (18.3,0.54) (20.9,0.69) (23.5,0.89) (26.1,1.13) (28.7,1.44) (31.4,1.81) (34.0,2.26) (36.6,2.78) (39.2,3.37) (41.8,4.01) (44.4,4.72) (47.0,5.48) (49.6,6.29) (52.3,7.14) (54.9,8.03) (57.5,8.95) (60.1,9.92) (62.7,10.92) (65.3,11.97) (67.9,13.05) (70.5,14.16) (73.2,15.31) (75.8,16.49) (78.4,17.69) (81.0,18.92) (83.6,20.17) (86.2,21.43) (88.8,22.71) (91.4,23.99) (94.1,25.27) (96.7,26.56) (99.3,27.86) (101.9,29.15) (104.5,30.45) (107.1,31.75) (109.7,33.07) (112.3,34.41) (115.0,35.78) (117.6,37.20) (120.2,38.67) (122.8,40.20) (125.4,41.81) (128.0,43.51)};
+\draw[gray, densely dotted] (axis cs:130.2,-2) -- (axis cs:130.2,50);
+\node[font=\footnotesize, gray, anchor=east] at (axis cs:129,47) {impact};
+\node[font=\footnotesize, arrowred, anchor=south west] at (axis cs:88,16.4) {thigh peaks, then brakes};
+\node[font=\footnotesize, midnight, anchor=south east] at (axis cs:111,40.5) {shank whips through};
+\end{axis}
+\end{tikzpicture}
+\caption{The whip in a toy model of Elliott's leg: angular velocity of the thigh (dashed) and the shank-plus-foot (solid). The thigh's deceleration is not wasted motion. Through the coupling terms in eq.~\eqref{eq:whip}, it is what accelerates the shank, which reaches the ball carrying energy that was mostly put in by the hip.}
+\label{fig:whip}
+\end{figure}
+
+\subsection{Ten milliseconds: the collision}
+
+Treat the foot as an effective mass $M$ (the foot plus whatever part of the leg is rigidly braced behind it) moving at $V_f$, striking a ball of mass $m$ at rest. Momentum conservation and the definition of the coefficient of restitution $e$ give
+\begin{equation}
+  MV_f = MV_f' + mv, \qquad v - V_f' = eV_f
+  \quad\Longrightarrow\quad
+  \frac{v}{V_f} = \frac{(1+e)\,M}{M+m}.
+  \label{eq:coll}
+\end{equation}
+In the limit $M\gg m$ with $e=1$, the ball leaves at \textit{twice} the foot's speed. With $m = 0.411$~kg [24] and representative values $M = 1.5$--$2$~kg and $e = 0.5$--$0.7$, the ratio is 1.18--1.41, so a 70-mph launch requires a foot moving 50--59~mph. The toy leg's 22.7~m/s needs a ratio of 1.38, for example $M = 2$~kg with $e\approx 0.66$.
+
+The impulse is $J = mv = 12.9$~N\,s. Spread over a contact time $\tau = 8$~ms, the average force is $J/\tau \approx 1.6$~kN, about 360~lbf; a half-sine force pulse with that impulse peaks at $(\pi/2)J/\tau \approx 570$~lbf. Gay's estimate of a 450-lbf average [4] corresponds to $J\approx 16$~N\,s, or a 39-m/s launch---kickoff territory---so the two agree to within the spread of real kicks. If the ball accelerates roughly uniformly during contact, it moves $\tfrac12 v\tau \approx 12$~cm while still pressed against the foot.
+
+The spin comes from the same impulse. If its line of action misses the ball's center of mass by a distance $b$, the angular impulse about the center is $Jb = I\omega$, so
+\begin{equation}
+  \omega = \frac{mvb}{I}, \qquad \frac{E_{\text{rot}}}{E_{\text{trans}}} = \frac{\tfrac12 I\omega^2}{\tfrac12 mv^2} = \frac{mb^2}{I}.
+  \label{eq:spin}
+\end{equation}
+Pfeifer's mechanical kicker lets us measure $I$ [24]. Impacts with lever arms of $9.1$ and $-3.2$~cm, at launch speeds of 13--16~m/s, produced 175 and 62~rad/s (in opposite senses), which gives $I = mvb/\omega \approx 0.0028$--$0.0034\ \text{kg\,m}^2$. Take $I = 0.0031\ \text{kg\,m}^2$. For Elliott's 31.3-m/s launch with $b = 1.5$~cm, $\omega \approx 62$~rad/s, about 10 revolutions per second, or some 33 revolutions before the ball reaches the uprights. The energy price of that spin is only $mb^2/I \approx 3\%$. The spin parameter $S = \omega r/v \approx 0.17$ (with $r = 8.5$~cm, the short semi-axis) is modest. Wind-tunnel tests of end-over-end footballs show that rotation raises both lift and drag [25]. Rather than model those effects separately, we fold their average into the calibrated drag constant below.
+
+\subsection{Equations of flight}
+
+Treat the ball as a point mass with quadratic drag in a uniform wind $\vb{w}$:
+\begin{equation}
+  m\frac{\dd\vb{v}}{\dd t} = -mg\,\hat{\vb{z}} - \tfrac12\rho C_D S\,|\vb{v}-\vb{w}|(\vb{v}-\vb{w}).
+  \label{eq:eom}
+\end{equation}
+Collect the aerodynamics into a single constant, $C \equiv \tfrac12\rho C_D S$ (units of kg/m), and define $k \equiv C/m$:
+\begin{equation}
+  \frac{\dd\vb{v}}{\dd t} = -g\,\hat{\vb{z}} - k\,|\vb{v}_r|\,\vb{v}_r, \qquad \vb{v}_r \equiv \vb{v}-\vb{w}.
+  \label{eq:eomk}
+\end{equation}
+Two scales follow at once. The terminal velocity is $v_t = \sqrt{g/k}$, and the dimensionless \textit{drag number}
+\begin{equation}
+  \kappa \equiv \frac{kV_0^2}{g} = \left(\frac{V_0}{v_t}\right)^2 = \frac{\text{drag at launch}}{\text{weight}}
+  \label{eq:kappa}
+\end{equation}
+measures how much the air matters. The flow regime is set by the Reynolds number $\text{Re} = VL/\nu$, with $L\approx 0.17$~m (the short diameter) and $\nu\approx 1.5\times 10^{-5}\ \text{m}^2/\text{s}$.
+
+\subsubsection{A calibration puzzle}
+
+Pfeifer et al.\ fitted $C = 0.007\pm 0.003$~kg/m for a toppling ball, at $\rho = 1.226\ \text{kg/m}^3$, using their mechanical kicker [24]. Plugged into \eqref{eq:eomk}, it reproduces their lab kick reasonably well: a 16.0-m/s, 43$^\circ$ launch flies 19.8~m, against their measured $20.5\pm0.5$~m. At game speed, though, it's a disaster. A 70-mph kick would be good from only 50 yards, and a 62-yarder would need an 86-mph launch---well above the 60--75-mph launches discussed in radar-tracked NFL practice data [6].
+
+The likely resolution is the Reynolds number. The lab kicks flew at $\text{Re}\approx 1.8\times10^5$ and game kicks at about $3.5\times 10^5$. Guzman, Brownell, and Kommer measured football aerodynamics in a wind tunnel across roughly $10^5$--$4\times10^5$ [25]. That span straddles the Reynolds numbers near $2\times 10^5$ where the boundary layer on a ball typically turns turbulent, the wake narrows, and the drag coefficient drops---the ``drag crisis'' familiar from golf balls and baseballs. Whatever the mechanism, the drag that matters on Sunday is smaller than the drag in the lab.
+
+So we calibrate an effective game-speed constant. We demand that Elliott's best still-air kick, launched at $V_0 = 70$~mph into 59$^\circ$F air at sea level ($\rho = 1.225\ \text{kg/m}^3$), is good from exactly 62 yards. That fixes
+\begin{equation}
+  C_{\text{eff}} = 0.0042\ \text{kg/m}, \quad k = 0.0102\ \text{m}^{-1}, \quad v_t = 31.1\ \text{m/s} = 69.5\ \text{mph}, \quad \kappa = 1.02,
+  \label{eq:cal}
+\end{equation}
+equivalent to $C_D\approx 0.29$ on Pfeifer's 0.0233-m$^2$ reference area, against 0.49 for the lab value. This sits at the low edge of their error band. Bracketing calibrations at 65 and 75~mph give $C_{\text{eff}} = 0.0031$ and $0.0052$~kg/m, and we carry them along as an uncertainty band. Note what \eqref{eq:cal} says: \textit{Elliott launches the ball at its own terminal velocity}, so at launch the drag equals the ball's weight. The trajectories are integrated with an adaptive Runge--Kutta scheme at a relative tolerance of $10^{-10}$, launching from 0.15~m (the center of the held ball); ``good from'' is the downrange coordinate at which the ball descends through 10 feet.
+
+\subsection{Euler's exact solution}
+
+Remarkably, still-air flight with quadratic drag can be reduced to quadratures. The result goes back to Euler [26]. Resolve \eqref{eq:eomk} along and perpendicular to the velocity, with $\varphi$ the flight angle above the horizontal:
+\begin{equation}
+  \frac{\dd v}{\dd t} = -g\sin\varphi - kv^2, \qquad v\,\frac{\dd\varphi}{\dd t} = -g\cos\varphi .
+  \label{eq:tn}
+\end{equation}
+The horizontal component $u = v\cos\varphi$ obeys $\dd u/\dd t = -kvu$, so dividing by $\dd\varphi/\dd t$,
+\begin{equation}
+  \frac{\dd u}{\dd\varphi} = \frac{kv^2u}{g\cos\varphi} = \frac{k}{g}\,u^3\sec^3\varphi
+  \quad\Longrightarrow\quad
+  \frac{1}{u^2} = \frac{1}{V_0^2\cos^2\theta} + \frac{k}{g}\Big[F(\theta)-F(\varphi)\Big],
+  \label{eq:hodo}
+\end{equation}
+where $F(\varphi) = \sec\varphi\tan\varphi + \ln(\sec\varphi+\tan\varphi) = 2\int_0^\varphi \sec^3$, and $\theta$ is the launch angle. With $\dd t = -u\sec^2\varphi\,\dd\varphi/g$, every coordinate is a single integral over the flight angle:
+\begin{equation}
+  t = \frac1g\int_\varphi^\theta u\sec^2\psi\,\dd\psi, \qquad
+  x = \frac1g\int_\varphi^\theta u^2\sec^2\psi\,\dd\psi, \qquad
+  z = \frac1g\int_\varphi^\theta u^2\sec^2\psi\tan\psi\,\dd\psi .
+  \label{eq:quad}
+\end{equation}
+As $\varphi\to-\pi/2$, $F(\varphi)\approx-\sec^2\varphi$, so $u\to0$ while $v = u\sec\varphi\to\sqrt{g/k}=v_t$: the ball ends up falling straight down at terminal velocity, as it must. Evaluating \eqref{eq:quad} by quadrature for the 61-yarder reproduces the ODE solver's ``good from'' distance, 63.1426 yards, to eight significant figures. That's an independent check on every trajectory in this article.
+
+\subsection{Perturbation theory, and why it fails}
+
+For weak drag we can expand around the vacuum solution $x_0 = ut$, $z_0 = wt - \tfrac12gt^2$, where now $u = V_0\cos\theta$, $w = V_0\sin\theta$, and the zeroth-order speed is $v_0(t) = \sqrt{u^2+(w-gt)^2}$. At first order in $k$, $\ddot x_1 = -kv_0u$ and $\ddot z_1 = -kv_0(w-gt)$. For a ground-to-ground flight, the landing time shifts by $\delta T = z_1(T_0)/w$ with $T_0 = 2w/g$, so the range is $R = R_0 + x_1(T_0) + (u/w)\,z_1(T_0)$. Writing $x_1(T) = -ku\int_0^T(T-s)\,v_0(s)\,\dd s$ (and similarly for $z_1$) and substituting $\sigma = 1-gs/w$ (the vertical velocity in units of $w$):
+\begin{gather}
+  R_1 = -\frac{kuw^2}{g^2}\int_{-1}^{1}(1+\sigma)^2\sqrt{u^2+w^2\sigma^2}\,\dd\sigma, \nonumber\\
+  \frac{R}{R_0} = 1 - \kappa\sin\theta\int_0^1(1+\sigma^2)\sqrt{\cos^2\theta+\sigma^2\sin^2\theta}\,\dd\sigma + O(\kappa^2),
+  \label{eq:pert}
+\end{gather}
+where the first line has been divided by $R_0 = 2uw/g$ and the odd part of $(1+\sigma)^2$ has integrated to zero. At $\theta = 45^\circ$ the integral is elementary:
+\begin{equation}
+  \frac{R}{R_0} = 1 - \frac{\kappa}{2}\int_0^1(1+\sigma^2)^{3/2}\dd\sigma = 1 - \frac{\kappa}{2}\left[\frac{7\sqrt2}{8} + \frac38\ln\!\big(1+\sqrt2\big)\right] = 1 - 0.784\,\kappa .
+  \label{eq:pert45}
+\end{equation}
+Maximizing \eqref{eq:pert} over $\theta$ gives the optimum's first-order shift: $\theta^* = \pi/4 - 0.105\,\kappa$ radians, or about $45^\circ - 6.0^\circ\kappa$.
+
+Table~\ref{tab:kappa} compares these formulas with the exact numerical solution. They are excellent for $\kappa\lesssim 0.2$---a softly tossed baseball, say. At the football's $\kappa\approx1$, first-order theory predicts 22\% of the vacuum range when the truth is 59\%, and at $\kappa = 1.5$ it predicts a \textit{negative} range. The air is not a correction to the vacuum answer for a field goal. It \textit{is} the answer, and only the full nonlinear solution will do.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}c cc cc@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Range} $R/R_0$} & \multicolumn{2}{c}{\textbf{Best angle} $\theta^*$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$\kappa$ & exact & first order & exact & first order \\
+\midrule
+0.1 & 0.929 & 0.922 & 44.4$^\circ$ & 44.4$^\circ$ \\
+0.2 & 0.869 & 0.843 & 43.9$^\circ$ & 43.8$^\circ$ \\
+0.5 & 0.734 & 0.608 & 42.6$^\circ$ & 42.0$^\circ$ \\
+1.0 & 0.594 & 0.216 & 41.0$^\circ$ & 39.0$^\circ$ \\
+1.5 & 0.504 & $-0.176$ & 39.8$^\circ$ & 36.0$^\circ$ \\
+2.0 & 0.441 & $-0.568$ & 38.8$^\circ$ & 33.0$^\circ$ \\
+\bottomrule
+\end{tabular}
+\caption{Ground-to-ground range (relative to the vacuum range $V_0^2/g$) and best launch angle, exact versus first-order perturbation theory, eqs.~\eqref{eq:pert45} and the angle shift below it. A field goal at $\kappa\approx1$ is far outside the perturbative regime.}
+\label{tab:kappa}
+\end{table}
+
+\subsection{The crossbar and the best launch angle}
+
+Start in a vacuum, where the question has a closed form. To pass a point a horizontal distance $X$ away and a height $\Delta h$ above the launch point, the trajectory must satisfy $\Delta h = X\tan\theta - gX^2/(2V^2\cos^2\theta)$, so
+\begin{equation}
+  V^2 = \frac{gX^2}{2f(\theta)}, \qquad f(\theta) = \cos^2\theta\,(X\tan\theta - \Delta h) = \tfrac{X}{2}\sin2\theta - \tfrac{\Delta h}{2}(1+\cos2\theta).
+\end{equation}
+Minimizing $V$ means maximizing $f$. Setting $f'(\theta) = X\cos2\theta + \Delta h\sin2\theta = 0$ gives
+\begin{gather}
+  \theta^* = 45^\circ + \tfrac12\arctan\frac{\Delta h}{X}, \qquad
+  V_{\min}^2 = g\Big(\Delta h + \sqrt{\Delta h^2 + X^2}\Big), \nonumber\\
+  \text{or, inverting,}\qquad X_{\max}(V) = \sqrt{L(L-2\Delta h)},\qquad L\equiv\frac{V^2}{g}.
+  \label{eq:vacbar}
+\end{gather}
+For a 61-yarder ($X = 55.8$~m, $\Delta h = 3.05 - 0.15 = 2.90$~m), the minimum speed is 24.0~m/s (53.7~mph) at $\theta^* = 46.5^\circ$: the crossbar steepens the optimum. With Elliott's 31.3~m/s, \eqref{eq:vacbar} gives $X_{\max} = 96.9$~m, or 106 yards.
+
+With drag there is no closed form, so we maximize numerically (Figure~\ref{fig:angle}). In still air, $\theta^* = 42.4^\circ$: the air's penalty on hang time outweighs the crossbar's preference for height. Near the top, $X(\theta)\approx X^* - \tfrac12X''(\theta-\theta^*)^2$ with $X''\approx 0.067$ yards per degree$^2$, so the ball is within a yard of its maximum from 37.1$^\circ$ to 48.0$^\circ$. The rush sets a floor: requiring the ball to be at least 11.5 feet up as it crosses the line of scrimmage (7 yards out) demands $\theta\geq 29.6^\circ$, an angle from which the same leg is good from only 56 yards. That floor never binds for a maximum-distance kick.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[apstyle, height=6.0cm,
+  xmin=20, xmax=62, ymin=35, ymax=80,
+  xlabel={Launch angle (degrees)}, ylabel={Good from (yards)},
+  xtick={20,25,30,35,40,45,50,55,60}, ytick={40,50,60,70,80}]
+\draw[gray!70, thin] (axis cs:45,35) -- (axis cs:45,80);
+\node[font=\footnotesize, gray, anchor=north west] at (axis cs:45.4,79.6) {45$^\circ$};
+\addplot[arrowgreen!70!black, very thick, densely dashed] coordinates {(20,46.44) (21,48.96) (22,51.29) (23,53.45) (24,55.47) (25,57.36) (26,59.12) (27,60.77) (28,62.31) (29,63.74) (30,65.07) (31,66.30) (32,67.44) (33,68.48) (34,69.44) (35,70.30) (36,71.08) (37,71.77) (38,72.37) (39,72.89) (40,73.33) (41,73.69) (42,73.96) (43,74.16) (44,74.27) (45,74.31) (46,74.26) (47,74.14) (48,73.95) (49,73.67) (50,73.32) (51,72.90) (52,72.40) (53,71.83) (54,71.18) (55,70.46) (56,69.67) (57,68.81) (58,67.88) (59,66.88) (60,65.81) (61,64.67) (62,63.47)};
+\addplot[midnight, very thick] coordinates {(20,41.74) (21,43.85) (22,45.76) (23,47.52) (24,49.14) (25,50.63) (26,52.00) (27,53.27) (28,54.43) (29,55.50) (30,56.48) (31,57.37) (32,58.17) (33,58.89) (34,59.53) (35,60.09) (36,60.58) (37,60.99) (38,61.33) (39,61.60) (40,61.80) (41,61.93) (42,61.99) (43,61.99) (44,61.92) (45,61.79) (46,61.59) (47,61.32) (48,61.00) (49,60.61) (50,60.16) (51,59.65) (52,59.08) (53,58.45) (54,57.76) (55,57.02) (56,56.21) (57,55.35) (58,54.43) (59,53.45) (60,52.42) (61,51.34) (62,50.19)};
+\addplot[arrowred, very thick, densely dotted] coordinates {(20,36.88) (21,38.54) (22,40.01) (23,41.34) (24,42.53) (25,43.60) (26,44.56) (27,45.42) (28,46.18) (29,46.86) (30,47.46) (31,47.97) (32,48.41) (33,48.78) (34,49.08) (35,49.31) (36,49.47) (37,49.58) (38,49.61) (39,49.59) (40,49.51) (41,49.37) (42,49.18) (43,48.93) (44,48.63) (45,48.27) (46,47.86) (47,47.40) (48,46.89) (49,46.33) (50,45.72) (51,45.06) (52,44.36) (53,43.61) (54,42.81) (55,41.96) (56,41.08) (57,40.14) (58,39.16) (59,38.14) (60,37.08) (61,35.97) (62,34.82)};
+\addplot[only marks, mark=*, mark size=2.2pt, black] coordinates {(45.0,74.31) (42.44,62.0) (38.1,49.61)};
+\node[font=\footnotesize, arrowgreen!50!black, anchor=south east] at (axis cs:44.3,75.3) {15-mph tailwind: best 45.0$^\circ$};
+\node[font=\footnotesize, midnight, anchor=south] at (axis cs:50,64.5) {still air: best 42.4$^\circ$};
+\node[font=\footnotesize, arrowred, anchor=north east] at (axis cs:44.4,43.8) {15-mph headwind: best 38.1$^\circ$};
+\end{axis}
+\end{tikzpicture}
+\caption{Good-from distance versus launch angle for Elliott's calibrated 70-mph swing. Dots mark each optimum. The maxima are broad---$\pm5^\circ$ costs about a yard in still air---and they shift toward steeper launches with the wind and shallower ones against it.}
+\label{fig:angle}
+\end{figure}
+
+\subsection{Wind, by Galilean relativity}
+
+The drag in \eqref{eq:eomk} depends only on the velocity relative to the air, which suggests changing frames. In the frame moving with the air, $\vb{r}' = \vb{r}-\vb{w}t$ and $\vb{v}' = \vb{v}-\vb{w}$, and \eqref{eq:eomk} becomes the still-air equation with initial velocity $\vb{V}_0-\vb{w}$. So every windy trajectory is a still-air trajectory carried along by the air:
+\begin{equation}
+  \vb{r}(t) = \vb{r}'_{\text{still}}\big(t;\,\vb{V}_0-\vb{w}\big) + \vb{w}\,t .
+  \label{eq:galileo}
+\end{equation}
+A tailwind $w>0$ along the field therefore does two things. It lowers the ball's airspeed at launch (horizontal component $u_0-w$), so the ball covers less \textit{air}. And it carries the whole flight forward by $wT$, a conveyor belt. Linearizing \eqref{eq:galileo} at fixed launch angle,
+\begin{equation}
+  \left.\frac{\dd X}{\dd w}\right|_{w=0} = T - \frac{\partial X}{\partial u_0}.
+  \label{eq:windlin}
+\end{equation}
+In a vacuum $X = u_0T$ with $T$ fixed by the vertical motion, so $\partial X/\partial u_0 = T$ exactly and the two effects cancel: wind cannot affect a ball that doesn't touch the air. Drag spoils the cancellation. For Elliott's kick, $\dd X/\dd w\approx 1.70$~s, or \textbf{0.83 yards per mph}. By the envelope theorem, re-optimizing the angle doesn't change this at first order. At second order the optimum shifts: $\theta^* = 44.3^\circ$ and $45.4^\circ$ with 10- and 20-mph tailwinds, and $39.8^\circ$ and $36.4^\circ$ into 10- and 20-mph headwinds. Into a 38.5-mph headwind it falls to $29^\circ$, and the best kick is good from only 33 yards: no extra points. In a 90-mph tailwind it rises to $58^\circ$. When $w\gg V_0$ the horizontal motion simply relaxes toward the wind, so maximizing distance becomes maximizing hang time, and the best kick is a lob.
+
+Real wind is not uniform. It strengthens with height through the atmospheric boundary layer, the stadium bowl shelters the field, and the air swirls. The 0.83-yards-per-mph rule should be read in terms of the effective average wind along the flight path.
+
+\subsection{Crosswind: the lag rule}
+
+Now let the wind blow across the field, $\vb{w} = W\hat{\vb{y}}$. In the air frame, $v'_x = \dot x$, $v'_y = \dot y - W$, and both horizontal components obey the same still-air equation:
+\begin{equation}
+  \frac{\dd v'_x}{\dd t} = -k|\vb{v}'|\,v'_x, \qquad \frac{\dd v'_y}{\dd t} = -k|\vb{v}'|\,v'_y
+  \quad\Longrightarrow\quad
+  \frac{\dd}{\dd t}\!\left(\frac{v'_y}{v'_x}\right) = 0 .
+  \label{eq:lat}
+\end{equation}
+The ratio is frozen at its launch value, $-W/u_0$ (the kick is aimed straight, so $\dot y(0) = 0$). Integrating $\dot y - W = -(W/u_0)\,\dot x$ gives
+\begin{equation}
+  y(t) = W\left[t - \frac{x(t)}{u_0}\right], \qquad
+  D = W\left(T - \frac{X}{u_0}\right),
+  \label{eq:lagrule}
+\end{equation}
+where $T$ is the time to reach the posts at distance $X$. This is the \textit{lag rule} (Didion's formula) of exterior ballistics [27]. It is \textit{exact} for a uniform crosswind and any drag law of the form $-f(|\vb{v}'|)\,\vb{v}'$, whatever the function $f$. Drift is the wind speed times the lag $T - X/u_0$, the time by which the ball falls behind a drag-free coast. With no drag, $T = X/u_0$ and there is no drift at all.
+
+For Elliott's 61-yarder in a 10-mph crosswind, $T = 3.41$~s and $X/u_0 = 2.42$~s, so $D = 4.47\ \text{m/s}\times 1.00\ \text{s} = 4.5$~m, or 14.9 feet. Using the still-air flight time in place of the windy one gives the first-order version of \eqref{eq:lagrule}, 14.6 feet, within 2\% (Figure~\ref{fig:cross}). Drift grows roughly as $X^{2.1}$, and to cancel it at 61 yards the kicker must aim $4.8^\circ$ upwind---more than the $\pm2.9^\circ$ half-width of the target. One caveat: a tumbling football's drag is not truly isotropic (the cross-flow sees a different average shape than the head-on flow), so real drift may differ by some tens of percent. The structure of the lag rule survives.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[apstyle, height=5.8cm,
+  xmin=20, xmax=62, ymin=0, ymax=34,
+  xlabel={Field-goal distance (yards)}, ylabel={Sideways drift at the posts (feet)},
+  xtick={20,25,30,35,40,45,50,55,60}, ytick={0,5,10,15,20,25,30}]
+\fill[midnight, opacity=0.08] (axis cs:20,0) rectangle (axis cs:62,9.25);
+\draw[midnight!70, densely dashed] (axis cs:20,9.25) -- (axis cs:62,9.25);
+\node[font=\footnotesize, midnight, anchor=south east] at (axis cs:61.5,0.9) {half-gap between the uprights: 9.25 ft};
+\addplot[rampB, very thick, densely dashed] coordinates {(20,3.13) (21,3.45) (22,3.79) (23,4.15) (24,4.52) (25,4.91) (26,5.31) (27,5.74) (28,6.17) (29,6.63) (30,7.10) (31,7.59) (32,8.09) (33,8.61) (34,9.15) (35,9.70) (36,10.27) (37,10.86) (38,11.47) (39,12.10) (40,12.74) (41,13.40) (42,14.08) (43,14.78) (44,15.50) (45,16.24) (46,16.99) (47,17.77) (48,18.58) (49,19.40) (50,20.24) (51,21.11) (52,22.01) (53,22.93) (54,23.87) (55,24.85) (56,25.85) (57,26.88) (58,27.94) (59,29.03) (60,30.16) (61,31.32) (62,32.52)};
+\addplot[midnight, very thick] coordinates {(20,1.51) (21,1.67) (22,1.83) (23,2.00) (24,2.18) (25,2.37) (26,2.56) (27,2.76) (28,2.97) (29,3.19) (30,3.41) (31,3.65) (32,3.89) (33,4.14) (34,4.39) (35,4.66) (36,4.93) (37,5.21) (38,5.50) (39,5.80) (40,6.10) (41,6.42) (42,6.74) (43,7.07) (44,7.41) (45,7.76) (46,8.12) (47,8.49) (48,8.87) (49,9.26) (50,9.66) (51,10.07) (52,10.50) (53,10.93) (54,11.38) (55,11.83) (56,12.31) (57,12.79) (58,13.29) (59,13.81) (60,14.33) (61,14.88) (62,15.44)};
+\addplot[only marks, mark=o, mark size=2.4pt, black] coordinates {(20,1.49) (26,2.53) (32,3.83) (38,5.42) (44,7.30) (50,9.51) (56,12.10) (62,15.17)};
+\node[font=\footnotesize, rampB, anchor=south east] at (axis cs:56,26) {20-mph crosswind};
+\node[font=\footnotesize, midnight, anchor=north west] at (axis cs:50.5,9.0) {10-mph crosswind};
+\node[font=\footnotesize, black, anchor=north west, align=left] at (axis cs:30,30) {circles: lag rule with the\\still-air flight time};
+\end{axis}
+\end{tikzpicture}
+\caption{Crosswind drift of a kick aimed at the middle of the uprights, launched at Elliott's 70~mph and 42.4$^\circ$. Lines: full simulation. Circles: the first-order lag rule, $D = W(T-X/u_0)$ with the still-air $T$. With the windy $T$, eq.~\eqref{eq:lagrule} matches the simulation exactly. Anything above the shaded band misses unless the kicker aims off.}
+\label{fig:cross}
+\end{figure}
+
+\subsection{Air density: temperature, altitude, and humidity}
+
+The drag constant scales with air density, $k\propto\rho$, and the ideal-gas law for moist air gives
+\begin{equation}
+  \rho = \frac{p-e}{R_dT} + \frac{e}{R_vT}, \qquad R_d = 287.06\ \tfrac{\text{J}}{\text{kg\,K}},\quad R_v = 461.5\ \tfrac{\text{J}}{\text{kg\,K}},
+  \label{eq:rho}
+\end{equation}
+where $e$ is the partial pressure of water vapor (relative humidity times the saturation pressure, from Buck's formula). Because $R_v > R_d$---water's molar mass is 18~g/mol against dry air's 29---swapping dry air for vapor at fixed pressure \textit{lowers} the density. At 95$^\circ$F, 80\% humidity thins the air by 1.7\%. Altitude enters through the standard atmosphere, $p(h) = p_0(1 - 0.0065\,h/288.15\,\text{K})^{5.256}$. Near Elliott's operating point our simulations give, to a good approximation,
+\begin{equation}
+  X^* \propto \rho^{-0.37}.
+\end{equation}
+Concretely: at 20$^\circ$F ($\rho = 1.325$) he is good from 60.2 yards; at 59$^\circ$F ($1.225$), 62.0; at 95$^\circ$F ($1.145$), 63.6; at 95$^\circ$F with 80\% humidity and 995~hPa ($1.106$), 64.4; and in Denver, at 1,609~m and 59$^\circ$F ($1.009$), 66.5.
+
+\subsection{Accuracy: a Gaussian needle}
+
+The uprights' half-angle as seen from distance $X$ is $\alpha(X) = \arctan(W_u/2X)$, with $W_u = 18.5$~ft. That's 5.34$^\circ$ for an extra point, 4.41$^\circ$ at 40 yards, 3.53$^\circ$ at 50, and 2.89$^\circ$ at 61. Model the kicker's launch-direction error as Gaussian with standard deviation $\sigma$, lumping together aim, foot path, hold, and laces. Ignoring kicks that fall short,
+\begin{equation}
+  P_{\text{make}}(X) = \operatorname{erf}\!\left(\frac{\alpha(X)}{\sqrt2\,\sigma}\right).
+  \label{eq:make}
+\end{equation}
+Figure~\ref{fig:acc} plots \eqref{eq:make}. Uncertainty in the wind adds in quadrature. By the lag rule, an unknown crosswind component with standard deviation $\delta W$ is equivalent to an angular error $\sigma_w \approx \delta W\,(T-X/u_0)/X$. For $\delta W = 5$~mph, that's 1.2$^\circ$ at 33 yards, 1.8$^\circ$ at 50, and 2.3$^\circ$ at 61---as large as a good kicker's own scatter. Take a kicker with $\sigma = 1.5^\circ$. In still air he makes 98.1\% from 50 yards and 94.6\% from 61. With $\sigma_{\text{total}} = \sqrt{\sigma^2+\sigma_w^2}$, those fall to 86.2\% and 70.4\%. This is the quantitative content of ``the Linc is a hard place to kick.''
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[apstyle, width=0.84\linewidth, height=6.0cm,
+  xmin=18, xmax=70, ymin=50, ymax=101,
+  xlabel={Field-goal distance (yards)}, ylabel={Probability of a make (\%)},
+  xtick={20,33,40,50,61,70}, ytick={50,60,70,80,90,100},
+  clip=false]
+\draw[gray, densely dotted] (axis cs:33,50) -- (axis cs:33,101);
+\draw[gray, densely dotted] (axis cs:61,50) -- (axis cs:61,101);
+\addplot[rampD, very thick] coordinates {(18,99.99) (19,99.98) (20,99.95) (21,99.92) (22,99.86) (23,99.77) (24,99.66) (25,99.51) (26,99.32) (27,99.08) (28,98.80) (29,98.48) (30,98.11) (31,97.69) (32,97.23) (33,96.73) (34,96.18) (35,95.60) (36,94.98) (37,94.33) (38,93.65) (39,92.94) (40,92.21) (41,91.46) (42,90.69) (43,89.91) (44,89.12) (45,88.31) (46,87.49) (47,86.67) (48,85.85) (49,85.02) (50,84.19) (51,83.36) (52,82.53) (53,81.71) (54,80.89) (55,80.07) (56,79.25) (57,78.45) (58,77.65) (59,76.85) (60,76.07) (61,75.29) (62,74.52) (63,73.76) (64,73.01) (65,72.27) (66,71.53) (67,70.81) (68,70.10) (69,69.39) (70,68.70)};
+\addplot[rampC, very thick] coordinates {(18,100.00) (19,100.00) (20,100.00) (21,100.00) (22,99.99) (23,99.99) (24,99.97) (25,99.96) (26,99.93) (27,99.89) (28,99.83) (29,99.76) (30,99.67) (31,99.55) (32,99.41) (33,99.24) (34,99.04) (35,98.82) (36,98.56) (37,98.28) (38,97.96) (39,97.62) (40,97.25) (41,96.85) (42,96.42) (43,95.97) (44,95.50) (45,95.00) (46,94.48) (47,93.94) (48,93.39) (49,92.82) (50,92.23) (51,91.63) (52,91.02) (53,90.40) (54,89.77) (55,89.14) (56,88.49) (57,87.84) (58,87.19) (59,86.53) (60,85.87) (61,85.21) (62,84.54) (63,83.88) (64,83.21) (65,82.55) (66,81.89) (67,81.23) (68,80.57) (69,79.92) (70,79.27)};
+\addplot[rampB, very thick] coordinates {(18,100.00) (19,100.00) (20,100.00) (21,100.00) (22,100.00) (23,100.00) (24,100.00) (25,100.00) (26,100.00) (27,100.00) (28,100.00) (29,99.99) (30,99.99) (31,99.98) (32,99.98) (33,99.96) (34,99.94) (35,99.92) (36,99.89) (37,99.85) (38,99.80) (39,99.74) (40,99.67) (41,99.59) (42,99.49) (43,99.37) (44,99.25) (45,99.10) (46,98.94) (47,98.77) (48,98.57) (49,98.36) (50,98.14) (51,97.89) (52,97.63) (53,97.36) (54,97.06) (55,96.76) (56,96.44) (57,96.10) (58,95.75) (59,95.39) (60,95.01) (61,94.63) (62,94.23) (63,93.82) (64,93.41) (65,92.98) (66,92.54) (67,92.10) (68,91.65) (69,91.19) (70,90.73)};
+\addplot[rampA, very thick] coordinates {(18,100.00) (19,100.00) (20,100.00) (21,100.00) (22,100.00) (23,100.00) (24,100.00) (25,100.00) (26,100.00) (27,100.00) (28,100.00) (29,100.00) (30,100.00) (31,100.00) (32,100.00) (33,100.00) (34,100.00) (35,100.00) (36,100.00) (37,100.00) (38,100.00) (39,100.00) (40,100.00) (41,100.00) (42,100.00) (43,100.00) (44,99.99) (45,99.99) (46,99.99) (47,99.98) (48,99.98) (49,99.97) (50,99.96) (51,99.95) (52,99.93) (53,99.91) (54,99.89) (55,99.87) (56,99.84) (57,99.80) (58,99.77) (59,99.72) (60,99.67) (61,99.62) (62,99.56) (63,99.49) (64,99.42) (65,99.34) (66,99.25) (67,99.16) (68,99.06) (69,98.95) (70,98.83)};
+\node[font=\footnotesize, rampA, anchor=west] at (axis cs:70.4,99.1) {$\sigma = 1.0^\circ$};
+\node[font=\footnotesize, rampB, anchor=west] at (axis cs:70.4,91.5) {$\sigma = 1.5^\circ$};
+\node[font=\footnotesize, rampC!85!black, anchor=west] at (axis cs:70.4,80.6) {$\sigma = 2.0^\circ$};
+\node[font=\footnotesize, rampD!80!black, anchor=west] at (axis cs:70.4,70.0) {$\sigma = 2.5^\circ$};
+\node[font=\footnotesize, gray, anchor=south west] at (axis cs:33.3,51) {extra point};
+\node[font=\footnotesize, gray, anchor=south east] at (axis cs:60.7,51) {61 yd};
+\end{axis}
+\end{tikzpicture}
+\caption{Make probability from directional scatter alone, eq.~\eqref{eq:make}, for four values of the kicker's angular standard deviation. Because the target's angular width shrinks as $1/X$, every curve falls off with distance; wind uncertainty adds in quadrature and shifts a kicker from one curve to a worse one.}
+\label{fig:acc}
+\end{figure}
+
+\subsection{The maximum distance}
+
+We can now state the headline problem precisely. For launch speed $V_0$, air density $\rho$, and wind $\vb{w}$, find
+\begin{equation}
+  X^*(V_0,\rho,\vb{w}) = \max_{\theta}\ \Big\{x(t_\downarrow)\ :\ z(t_\downarrow) = 10\ \text{ft},\ \dot z(t_\downarrow)<0\Big\},
+\end{equation}
+subject to clearing the rush ($z\geq 11.5$~ft at $x = 7$~yd), which never binds at the optimum. The lateral constraint $|y(X)|\le W_u/2$ can always be met by aiming off. Table~\ref{tab:howfar} in Part~1 lists the results. How robust are they to the calibration? Repeating everything with the 65- and 75-mph calibrations, a 20-mph tailwind at 59$^\circ$F gives 74, 78, and 81 yards (for 65, 70, and 75~mph); the dream day at the Linc gives 75, 80, and 84; and the tailwind needed for a 116-yarder is 108, 90, and 74~mph. The last ordering is inverted because the faster calibration needs a larger drag constant, and a draggier ball gives the wind more to grab.
+
+Two last absurdities. The Coriolis acceleration $-2\vb{\Omega}\times\vb{v}$, with $\Omega = 7.29\times10^{-5}\ \text{s}^{-1}$ at latitude $39.9^\circ$, deflects a northward 61-yarder by $\approx 2\Omega\iint(\sin\lambda\,v_x - \cos\lambda\,v_z)\,\dd t^2$, where $\lambda$ is the latitude. Integrated along the trajectory, that comes to 0.44~cm. And in the airless limit, \eqref{eq:vacbar} with the Moon's $g = 1.62\ \text{m/s}^2$ gives $X_{\max} = 602$~m, or 658 yards. Mars, with $g = 3.71\ \text{m/s}^2$ and $\rho\approx0.020\ \text{kg/m}^3$, gives 276 yards.
+
+\subsection{How unlikely is 28 for 29?}
+
+Finally, the statistics behind the case for Elliott. His regular-season rate through 2025 is $\hat p = 216/258 = 0.837$ [16]. If each of his 29 playoff attempts were an independent Bernoulli trial at that rate,
+\begin{equation}
+  P(\geq 28 \text{ of } 29) = \hat p^{\,29} + 29\,\hat p^{\,28}(1-\hat p) \approx 0.038 .
+\end{equation}
+The Super Bowl record alone is less remarkable: $\hat p^{\,9}\approx 0.20$, and the 8-for-8 clutch record is $\hat p^{\,8}\approx 0.24$. It's the aggregate that stands out. A Bayesian with a uniform prior on his playoff rate $p$ updates to a $\text{Beta}(29,2)$ posterior, with mean $29/31\approx 0.935$, a 90\% credible interval of $[0.85, 0.99]$, and $P(p>\hat p)\approx 0.97$. The honest caveats: playoff attempts may have a different distance mix, some were in good weather, 29 is a small sample, and coaches choose when to kick. But the plain reading of the numbers is that Elliott's postseason record is not what his regular-season rate predicts.
+
+\subsection{Summary: the field goal in equations}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}>{\raggedright}p{2.5cm} p{4.3cm} p{6.6cm}@{}}
+\toprule
+\textbf{Piece} & \textbf{Governing relation} & \textbf{Elliott's numbers} \\
+\midrule
+The whip & eq.~\eqref{eq:whip} & foot $\approx 23$ m/s; knee muscles supply $\approx 16\%$ of the shank's energy \\
+The collision & $v/V_f = (1+e)M/(M+m)$ & ratio 1.2--1.4; 70-mph launch; $\bar F\approx 360$ lbf \\
+The spin & $\omega = mvb/I$ & $\approx 10$ rev/s for $b = 1.5$ cm; costs $\approx 3\%$ of the energy \\
+Drag & $\kappa = kV_0^2/g$ & $\kappa\approx 1$: drag equals weight at launch \\
+Best angle & $\theta^*\approx 45^\circ - 6.0^\circ\kappa$ (small $\kappa$) & $42.4^\circ$ exactly; $\pm5^\circ$ costs $\approx 1$ yd \\
+Wind & $\vb{r} = \vb{r}'_{\text{still}}(\vb{V}_0-\vb{w}) + \vb{w}t$ & $0.83$ yd per mph of tailwind or headwind \\
+Crosswind & $D = W(T - X/u_0)$ & 15 ft at 61 yd in a 10-mph wind; aim off $4.8^\circ$ \\
+Air density & $X^*\propto\rho^{-0.37}$ & 20$^\circ$F: 60 yd; 95$^\circ$F humid: 64; Denver: 66 \\
+Accuracy & $P = \operatorname{erf}\!\big(\alpha/\sqrt2\sigma\big)$ & window $\pm2.9^\circ$ at 61 yd \\
+Maximum & $\max_\theta$ subject to the bar & 62 still; $\approx 80$ on the dream day; 116 needs $\approx 90$ mph \\
+\bottomrule
+\end{tabular}
+\caption{The field goal, piece by piece. Each row is a consequence of Newton's laws applied to one stage of the kick, and every number comes from the same calibrated model.}
+\label{tab:summary}
+\end{table}
+
+% ================================================================
+% CLOSING
+% ================================================================
+
+\section*{Closing Thoughts}
+
+A field goal looks like the least physical play in football. Nobody collides with anybody, and nobody is even allowed to touch the kicker. Yet it turns out to be a compressed tour of classical mechanics. The leg is a double pendulum, the same physics that cracks a whip and drives a golf club and a pitcher's arm. The foot--ball collision is a textbook problem in momentum and restitution with a speed-doubling limit hidden inside it. The flight is the problem Euler solved for cannonballs in the 1750s. And the crosswind correction is a rule that artillery officers carried in their heads long before anyone kicked a football.
+
+The surprise running through all of it is the same one: the air. We are used to treating it as a small correction, a footnote to the parabola. For a football it is the main event. It steals 40\% of the range, sets the best launch angle, turns a breeze into a 15-foot miss, and decides whether a 61-yard attempt is a miracle or a formality. Kickers spend their careers learning to read an invisible fluid from scraps of evidence---the ribbons on the uprights, a pinch of grass tossed into the air, the landmarks a special-teams coach knows to watch in one particular bowl near the Delaware River.
+
+Which brings us back to Jake Elliott. His leg is strong but not the strongest in the league, and his regular-season percentage is good but not the best. What the physics can't capture is the thing his record keeps insisting on: the ability to make one hundredth of a second identical when it matters most, and to read the Linc's air correctly when the season depends on it. Twenty-eight of twenty-nine in the playoffs. Nine for nine in Super Bowls. Sixty-one yards as a rookie, twelve days off a practice squad.
+
+You might expect the strangest physics to live in particle colliders and black holes. Episode after episode, the lesson is the opposite. A football leaving the foot at its own terminal velocity, a 15-foot drift from a wind you can barely feel, a 110-yard kick hidden inside every 61-yarder, waiting for someone to take the air away: the ordinary world is already absurd. On a Sunday at the Linc, it's also worth three points.
+
+\vspace{1cm}
+\begin{center}
+\rule{0.4\textwidth}{0.5pt}
+\end{center}
+
+\vspace{1cm}
+
+\subsection*{A Note on Accuracy}
+
+The flight model treats the football as a point mass with isotropic quadratic drag and a single effective drag constant. Real footballs tumble, present an orientation-dependent shape to the air, have Reynolds-number-dependent drag, and feel Magnus forces from their spin [25]; our calibration absorbs the average of these effects at game speed. The calibration rests on two assumptions: a maximum-effort launch speed of 70~mph (we carry a 65--75~mph band throughout), and a still-air, 59$^\circ$F, sea-level ``good from'' distance of 62 yards for Elliott's best swing, anchored to the \textit{Inquirer}'s description of his usual maximum range (about 60 yards) and his 61-yard career long [12]. Moving that anchor by $\pm2$ yards moves the tailwind and dream-day distances by about $\pm1.5$ yards and leaves the hurricane estimate essentially unchanged. The explanation of the lab-versus-game drag difference as a Reynolds-number (drag-crisis) effect is our physical interpretation, not a direct measurement. Winds are modeled as uniform and steady. Real stadium winds vary with height, are sheltered by the bowl, and gust and swirl, so the wind figures should be read as effective averages along the flight. The collision parameters ($M$, $e$) are representative rather than measured for Elliott, and Gay's force figures are estimates [4]. The double-pendulum leg has a fixed hip and idealized torque histories; it illustrates the mechanism rather than reconstructing Elliott's biomechanics. The accuracy model assumes Gaussian directional error and ignores short misses. Career statistics run through the 2025 season [16]; the clutch record is as of November 2023 [21]; the playoff calculation assumes independent attempts. Numbers are rounded for readability, and every figure and table was generated from the same code.
+
+\subsection*{References}
+
+\begin{enumerate}[label={[\arabic*]}, leftmargin=*, itemsep=2pt]
+  \item \textit{The Philadelphia Inquirer}, Sept.~29, 2017, on Elliott's record kick and the team's pre-game estimate of his range. \url{https://www.inquirer.com/philly/sports/eagles/philadelphia-eagles-jake-elliott-record-lyons-township-high-school-20170929.html}
+  \item NBC Sports Philadelphia and NFL.com coverage, September 2017 (Elliott's Sept.~12 signing from the Bengals' practice squad; the franchise-record 61-yarder and its place among the longest kicks since 2013).
+  \item Jake Elliott player page and biography, philadelphiaeagles.com (height and weight; 2021 Pro Bowl; 2023 All-Pro; franchise and rookie records). \url{https://www.philadelphiaeagles.com/team/players-roster/jake-elliott/}
+  \item Gay, T., \textit{The Physics of Football}. HarperCollins, 2005.
+  \item ``The physics of a 61-yard field goal,'' \textit{The Philadelphia Inquirer}, Sept.~25, 2017. \url{https://www.inquirer.com/philly/health/science/the-physics-of-a-61-yard-field-goal-20170925.html}
+  \item ``Cleveland Browns Field Goal Kicking Analytics: What Makes the Perfect Kick?,'' Johns Hopkins University Design Day poster (Trackman practice data). \url{https://engineering.jhu.edu/designcenter/wp-content/uploads/formidable/32/Browns-Analytics-Design-Day-Poster.pdf}
+  \item ``Wind gusts of 40 mph are possible during the Eagles' playoff game Sunday. Kickers beware,'' \textit{The Philadelphia Inquirer}, Jan.~9, 2026. \url{https://www.inquirer.com/eagles/eagles-49ers-philadelphia-weather-forecast-wind-20260109.html}
+  \item ``Eagles kicker Jake Elliott keeps his cool and nails a 54-yard game-winner,'' \textit{The Philadelphia Inquirer}, Oct.~1, 2023. \url{https://www.inquirer.com/eagles/eagles-commanders-jake-elliott-winning-field-goal-20231001.html}
+  \item ``Could the wind decide tonight's Eagles game against the Lions?,'' FOX~29 Philadelphia, Nov.~16, 2025. \url{https://www.fox29.com/news/could-wind-decide-tonights-eagles-game-against-lions}
+  \item ``Jake Elliott survives the Buffalo storm as the NFL weather game turns,'' philadelphiaeagles.com. \url{https://philadelphiaeagles.com/news/jake-elliott-survives-the-buffalo-storm-as-the-nfl-weather-game-turns}
+  \item ``Jake Elliott makes most of homefield advantage at the Linc,'' NBC Sports Philadelphia, Nov.~2023. \url{https://www.nbcsportsphiladelphia.com/nfl/philadelphia-eagles/jake-elliott-makes-most-of-homefield-advantage-at-the-linc/548994/}
+  \item ``How Jake Elliott converted the `most difficult' kick of his career to force OT on Sunday,'' \textit{The Philadelphia Inquirer}, Nov.~26, 2023. \url{https://www.inquirer.com/eagles/eagles-jake-elliott-field-goal-clutch-59-yarder-20231126.html}
+  \item ``Cam Little makes NFL history with 67-yard field goal,'' CBS Sports, Jan.~2026 (also covering his record 68-yarder of Nov.~2, 2025). \url{https://www.cbssports.com/nfl/news/jaguars-cam-little-makes-nfl-history-67-yard-field-goal-record-longest-outdoor-kick}
+  \item ``Eagles' Jake Elliott was ready for the snow, still inconsistent, but hit clutch FGs: `It was like a hurricane situation','' \textit{The Philadelphia Inquirer}, Jan.~19, 2025. \url{https://www.inquirer.com/eagles/jake-elliott-snow-field-goals-eagles-rams-20250119.html}
+  \item ``Trackman director takes his shot at an NFL spot,'' Trackman. \url{https://www.trackman.com/blog/trackman-director-takes-his-shot-at-an-nfl-spot} (Broadcast ball tracking, including ``good from'' distance.)
+  \item StatMuse, Jake Elliott career statistics (regular season through 2025, and postseason). \url{https://www.statmuse.com/nfl/ask/jake-elliott-stats}
+  \item ```Mentally Tough' Jake Elliott Delivers For Eagles,'' \textit{Eagles On SI}, Sept.~2025. \url{https://www.si.com/nfl/eagles/news/mentally-tough-jake-elliott-delivers-for-eagles-01k4dha6s6s7}
+  \item ``Jake Elliott's missed kick proves costly in what could be his final game with the Eagles,'' \textit{The Philadelphia Inquirer}, Jan.~11, 2026. \url{https://www.inquirer.com/eagles/eagles-niners-missed-pat-jake-elliot-nfl-playoffs-wild-card-20260111.html}
+  \item Jake Elliott player page, CBS Sports (2025 statistics; restructured contract for 2026). \url{https://www.cbssports.com/nfl/players/2080295/}
+  \item Super Bowl coverage by CBS Sports, NBC Sports Philadelphia, and philadelphiaeagles.com, February 2018 and February 2025 (Elliott's Super Bowl LII and LIX field goals and records).
+  \item ESPN, November 2023 (Elliott's record on game-tying and go-ahead field goals in the final two minutes and in overtime).
+  \item Taylor, J.~R., \textit{Classical Mechanics}. University Science Books, 2005. (Lagrangian mechanics, the double pendulum, and quadratic drag, as used throughout the \seriesname{} series.)
+  \item Winter, D.~A., \textit{Biomechanics and Motor Control of Human Movement}, 4th ed. Wiley, 2009. (Segment masses, lengths, and radii of gyration.)
+  \item Pfeifer, C.~M., Gay, T.~J., Hawks, J.~A., Farritor, S.~M., and Burnfield, J.~M., ``Investigation of toppling ball flight in American football with a mechanical field-goal kicker,'' \textit{Sports Engineering}, 2018. \url{https://digitalcommons.unl.edu/mechengfacpub/598}. (Ball mass, the toppling-ball drag coefficient, launch angles, and spin rates.)
+  \item Guzman, C., Brownell, C., and Kommer, E.~M., ``The Magnus effect and the American football,'' \textit{Sports Engineering}, vol.~19, pp.~13--20, 2016. \texttt{doi:10.1007/s12283-015-0184-4}.
+  \item Parker, G.~W., ``Projectile motion with air resistance quadratic in the speed,'' \textit{American Journal of Physics}, vol.~45, pp.~606--610, 1977. (Euler's hodograph solution and its quadratures.)
+  \item McCoy, R.~L., \textit{Modern Exterior Ballistics}. Schiffer Publishing, 1999. (The lag rule for crosswind deflection.)
+\end{enumerate}
+
+\end{document}
